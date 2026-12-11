@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { userRegistrationsTotal } = require('../metrics');
 
 // Generate JWT Helper
 const generateToken = (id) => {
@@ -28,6 +29,7 @@ exports.register = async (req, res) => {
 
         // Create User
         const user = await User.create({ username, email, password });
+        userRegistrationsTotal.inc();
 
         res.status(201).json({
             message: "User registered successfully",
@@ -41,7 +43,10 @@ exports.register = async (req, res) => {
         });
     } catch (error) {
         console.error("Error in registration:", error);
-        res.status(500).json({ message: "Server error during registration", error: error.message });
+        res.status(500).json({
+            message: "Server error during registration",
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -78,6 +83,9 @@ exports.login = async (req, res) => {
         });
     } catch (error) {
         console.error("Error in login:", error);
-        res.status(500).json({ message: "Server error during login", error: error.message });
+        res.status(500).json({
+            message: "Server error during login",
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };

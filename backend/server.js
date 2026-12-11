@@ -2,7 +2,14 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const client = require('prom-client');
+const {
+    client,
+    httpRequestsTotal,
+    httpRequestDuration,
+    httpActiveConnections,
+    ordersCreatedTotal,
+    userRegistrationsTotal
+} = require('./metrics');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
@@ -14,42 +21,6 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-
-// =========================
-// Prometheus Metrics Setup
-// =========================
-
-const collectDefaultMetrics = client.collectDefaultMetrics;
-collectDefaultMetrics({ register: client.register });
-
-// Custom metrics
-const httpRequestsTotal = new client.Counter({
-    name: 'http_requests_total',
-    help: 'Total number of HTTP requests processed',
-    labelNames: ['method', 'route', 'status_code']
-});
-
-const httpRequestDuration = new client.Histogram({
-    name: 'http_request_duration_seconds',
-    help: 'Duration of HTTP requests in seconds',
-    labelNames: ['method', 'route', 'status_code'],
-    buckets: [0.01, 0.05, 0.1, 0.5, 1, 2, 5]
-});
-
-const httpActiveConnections = new client.Gauge({
-    name: 'http_active_connections',
-    help: 'Number of active HTTP connections'
-});
-
-const ordersCreatedTotal = new client.Counter({
-    name: 'orders_created_total',
-    help: 'Total number of orders created'
-});
-
-const userRegistrationsTotal = new client.Counter({
-    name: 'user_registrations_total',
-    help: 'Total number of user registrations'
-});
 
 // =========================
 // Middleware
@@ -67,7 +38,9 @@ app.use(cors({
         if (allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
-        return callback(new Error('CORS policy: Origin not allowed'), false);
+        const err = new Error('CORS policy: Origin not allowed');
+        err.status = 403;
+        return callback(err, false);
     },
     credentials: true
 }));
@@ -87,8 +60,8 @@ app.use((req, res, next) => {
         const endTime = process.hrtime.bigint();
         const durationInSeconds = Number(endTime - startTime) / 1e9;
 
-        // Record path or route definition if available
-        const routePath = req.route ? req.route.path : req.path;
+        // Record mounted route pattern if matched; avoid unbounded cardinality on 404s
+        const routePath = req.route ? `${req.baseUrl || ''}${req.route.path}` : 'unmatched';
         const labels = {
             method: req.method,
             route: routePath,
@@ -138,8 +111,8 @@ app.get('/', (req, res) => {
     });
 });
 
-// Enhanced Health Check
-app.get('/health', async (req, res) => {
+// Enhanced Health Check (exposed at both /health and /api/health for proxy/ingress)
+app.get(['/health', '/api/health'], async (req, res) => {
     const dbState = mongoose.connection.readyState;
     const dbStatus = {
         0: 'disconnected',
@@ -165,9 +138,12 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
-    console.error('Unhandled error:', err);
-    res.status(500).json({
-        message: 'Internal server error',
+    const statusCode = err.status || 500;
+    if (statusCode >= 500) {
+        console.error('Unhandled error:', err);
+    }
+    res.status(statusCode).json({
+        message: statusCode >= 500 ? 'Internal server error' : err.message,
         error: process.env.NODE_ENV === 'production' ? undefined : err.message
     });
 });

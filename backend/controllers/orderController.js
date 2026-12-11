@@ -1,6 +1,7 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const mongoose = require('mongoose');
+const { ordersCreatedTotal } = require('../metrics');
 
 /**
  * Create a new order
@@ -54,6 +55,7 @@ exports.createOrder = async (req, res) => {
             status: 'pending',
             paymentStatus: 'pending'
         });
+        ordersCreatedTotal.inc();
 
         res.status(201).json({
             message: 'Order placed successfully',
@@ -61,7 +63,10 @@ exports.createOrder = async (req, res) => {
         });
     } catch (error) {
         console.error('Error creating order:', error);
-        res.status(500).json({ message: 'Server error creating order', error: error.message });
+        res.status(500).json({
+            message: 'Server error creating order',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -72,8 +77,8 @@ exports.createOrder = async (req, res) => {
  */
 exports.getMyOrders = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
         const skip = (page - 1) * limit;
 
         const orders = await Order.find({ user: req.user._id })
@@ -92,7 +97,10 @@ exports.getMyOrders = async (req, res) => {
         });
     } catch (error) {
         console.error('Error fetching orders:', error);
-        res.status(500).json({ message: 'Server error fetching orders', error: error.message });
+        res.status(500).json({
+            message: 'Server error fetching orders',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -123,7 +131,10 @@ exports.getOrderById = async (req, res) => {
         res.status(200).json(order);
     } catch (error) {
         console.error('Error fetching order:', error);
-        res.status(500).json({ message: 'Server error fetching order', error: error.message });
+        res.status(500).json({
+            message: 'Server error fetching order',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -154,12 +165,17 @@ exports.cancelOrder = async (req, res) => {
         }
 
         order.status = 'cancelled';
-        order.paymentStatus = 'refunded';
+        if (order.paymentStatus === 'completed') {
+            order.paymentStatus = 'refunded';
+        }
         await order.save();
 
         res.status(200).json({ message: 'Order cancelled successfully', order });
     } catch (error) {
         console.error('Error cancelling order:', error);
-        res.status(500).json({ message: 'Server error cancelling order', error: error.message });
+        res.status(500).json({
+            message: 'Server error cancelling order',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };

@@ -101,6 +101,12 @@ describe('Health Endpoint', () => {
         expect(res.body.timestamp).toBeDefined();
         expect(res.body.uptime).toBeDefined();
     });
+
+    it('GET /api/health should also return 200 for proxy/ingress checks', async () => {
+        const res = await request(app).get('/api/health');
+        expect(res.statusCode).toBe(200);
+        expect(res.body.status).toBe('UP');
+    });
 });
 
 // ==========================================
@@ -339,6 +345,12 @@ describe('Product Listing', () => {
         const res = await request(app).get('/api/products?minPrice=abc');
         expect(res.statusCode).toBe(400);
     });
+
+    it('GET /api/products?search=[ should escape regex metacharacters safely', async () => {
+        const res = await request(app).get('/api/products?search=%5B');
+        expect(res.statusCode).toBe(200);
+        expect(Array.isArray(res.body.products)).toBe(true);
+    });
 });
 
 // ==========================================
@@ -496,6 +508,14 @@ describe('Order Ownership', () => {
         expect(res.body.orders.length).toBeGreaterThan(0);
     });
 
+    it('GET /api/orders?page=-1 should clamp negative page safely', async () => {
+        const res = await request(app)
+            .get('/api/orders?page=-1')
+            .set('Authorization', `Bearer ${userToken}`);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.currentPage).toBe(1);
+    });
+
     it('GET /api/orders/:id should return order by ID for owner', async () => {
         const res = await request(app)
             .get(`/api/orders/${orderId}`)
@@ -538,7 +558,8 @@ describe('Order Cancellation', () => {
             .set('Authorization', `Bearer ${userToken}`);
         expect(res.statusCode).toBe(200);
         expect(res.body.order.status).toBe('cancelled');
-        // Should NOT falsely claim refund was issued
+        // Unpaid pending order must remain pending, not falsely marked refunded
+        expect(res.body.order.paymentStatus).toBe('pending');
         expect(res.body.message).toContain('cancelled');
     });
 
@@ -614,6 +635,21 @@ describe('Wishlist', () => {
         expect(res.statusCode).toBe(404);
     });
 
+    it('POST /api/wishlist should return 400 for invalid product ID', async () => {
+        const res = await request(app)
+            .post('/api/wishlist')
+            .set('Authorization', `Bearer ${userToken}`)
+            .send({ productId: 'not-an-object-id' });
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('DELETE /api/wishlist/:productId should return 400 for invalid product ID', async () => {
+        const res = await request(app)
+            .delete('/api/wishlist/not-an-object-id')
+            .set('Authorization', `Bearer ${userToken}`);
+        expect(res.statusCode).toBe(400);
+    });
+
     it('DELETE /api/wishlist/:productId should remove from wishlist', async () => {
         const res = await request(app)
             .delete(`/api/wishlist/${productId}`)
@@ -638,10 +674,26 @@ describe('Wishlist', () => {
 // ==========================================
 // 12. 404 Handler
 // ==========================================
-describe('404 Handler', () => {
+describe('404 Handler, CORS, and Metrics Labels', () => {
     it('GET /nonexistent should return 404', async () => {
         const res = await request(app).get('/nonexistent-route');
         expect(res.statusCode).toBe(404);
         expect(res.body.message).toContain('not found');
+    });
+
+    it('should reject disallowed CORS origin with 403 instead of 500', async () => {
+        const res = await request(app)
+            .get('/health')
+            .set('Origin', 'http://malicious.example');
+        expect(res.statusCode).toBe(403);
+    });
+
+    it('GET /metrics should record business counters and mounted route labels', async () => {
+        const res = await request(app).get('/metrics');
+        expect(res.statusCode).toBe(200);
+        expect(res.text).toContain('user_registrations_total 1');
+        expect(res.text).toMatch(/orders_created_total [2-9]\d*/);
+        expect(res.text).toContain('route="/api/products/"');
+        expect(res.text).toContain('route="unmatched"');
     });
 });

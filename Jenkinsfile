@@ -105,23 +105,14 @@ pipeline {
         //     - 'aws-secret-access-key' (Secret text)
         // ─────────────────────────────────────────────
         stage('5. Push to ECR (Optional)') {
-            when {
-                // Only run if the Jenkins credentials exist
-                expression {
-                    return binding.hasVariable('AWS_ACCESS_KEY_ID') || 
-                           sh(script: "jenkins-cli list-credentials || true", returnStatus: true) == 0
-                }
-            }
             steps {
                 script {
                     // Safely attempt ECR push — skip if credentials are missing
-                    def credentialsExist = false
                     try {
                         withCredentials([
                             string(credentialsId: 'aws-access-key-id',      variable: 'AWS_ACCESS_KEY_ID'),
                             string(credentialsId: 'aws-secret-access-key',  variable: 'AWS_SECRET_ACCESS_KEY')
                         ]) {
-                            credentialsExist = true
                             sh '''
                                 echo "Verifying AWS identity..."
                                 aws sts get-caller-identity --region ${AWS_REGION}

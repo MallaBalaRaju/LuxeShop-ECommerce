@@ -1,5 +1,6 @@
 const Wishlist = require('../models/Wishlist');
 const Product = require('../models/Product');
+const mongoose = require('mongoose');
 
 /**
  * Get user's wishlist
@@ -18,7 +19,10 @@ exports.getWishlist = async (req, res) => {
         res.status(200).json(wishlist);
     } catch (error) {
         console.error('Error fetching wishlist:', error);
-        res.status(500).json({ message: 'Server error fetching wishlist', error: error.message });
+        res.status(500).json({
+            message: 'Server error fetching wishlist',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -34,6 +38,10 @@ exports.addToWishlist = async (req, res) => {
 
         if (!productId) {
             return res.status(400).json({ message: 'Product ID is required' });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({ message: 'Invalid product ID' });
         }
 
         // Verify product exists
@@ -63,7 +71,10 @@ exports.addToWishlist = async (req, res) => {
         res.status(200).json({ message: 'Added to wishlist', wishlist });
     } catch (error) {
         console.error('Error adding to wishlist:', error);
-        res.status(500).json({ message: 'Server error adding to wishlist', error: error.message });
+        res.status(500).json({
+            message: 'Server error adding to wishlist',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -75,6 +86,10 @@ exports.addToWishlist = async (req, res) => {
 exports.removeFromWishlist = async (req, res) => {
     try {
         const { productId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({ message: 'Invalid product ID' });
+        }
 
         const wishlist = await Wishlist.findOne({ user: req.user._id });
 
@@ -95,6 +110,9 @@ exports.removeFromWishlist = async (req, res) => {
         res.status(200).json({ message: 'Removed from wishlist', wishlist });
     } catch (error) {
         console.error('Error removing from wishlist:', error);
-        res.status(500).json({ message: 'Server error removing from wishlist', error: error.message });
+        res.status(500).json({
+            message: 'Server error removing from wishlist',
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };

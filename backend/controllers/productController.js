@@ -1,5 +1,7 @@
 const Product = require('../models/Product');
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Default seed products
 const seedProductsData = [
     {
@@ -86,7 +88,7 @@ exports.getProducts = async (req, res) => {
 
         // Text search
         if (req.query.search) {
-            const searchRegex = new RegExp(req.query.search, 'i');
+            const searchRegex = new RegExp(escapeRegex(req.query.search), 'i');
             filter.$or = [
                 { name: searchRegex },
                 { description: searchRegex }
@@ -95,7 +97,7 @@ exports.getProducts = async (req, res) => {
 
         // Category filter
         if (req.query.category) {
-            filter.category = new RegExp(`^${req.query.category}$`, 'i');
+            filter.category = new RegExp(`^${escapeRegex(req.query.category)}$`, 'i');
         }
 
         // Price range filter
@@ -143,7 +145,10 @@ exports.getProducts = async (req, res) => {
         });
     } catch (error) {
         console.error("Error in getProducts:", error);
-        res.status(500).json({ message: "Server error fetching products", error: error.message });
+        res.status(500).json({
+            message: "Server error fetching products",
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
 
@@ -155,6 +160,9 @@ exports.seedProducts = async (req, res) => {
         res.status(201).json({ message: "Seeded database successfully", count: seeded.length });
     } catch (error) {
         console.error("Error seeding products:", error);
-        res.status(500).json({ message: "Error seeding products", error: error.message });
+        res.status(500).json({
+            message: "Error seeding products",
+            error: process.env.NODE_ENV === 'production' ? undefined : error.message
+        });
     }
 };
