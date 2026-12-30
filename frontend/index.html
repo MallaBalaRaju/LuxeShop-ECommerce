@@ -3,281 +3,288 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="LuxeShop - Ultra-modern, cloud-native luxury e-commerce catalog powered by MERN & Kubernetes.">
-    <title>LuxeShop | Premium Cloud-Native E-Commerce</title>
+    <meta name="description" content="LuxeShop — Precision desk hardware, studio audio, and ergonomic workspace essentials.">
+    <title>LuxeShop | Desk Hardware &amp; Studio Gear</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- Background Glow Blobs -->
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
-    <div class="glow-orb orb-3"></div>
-
-    <!-- Navigation Header -->
-    <header class="navbar-wrapper">
-        <nav class="navbar" id="main-nav">
+    <header class="site-header">
+        <nav class="navbar" aria-label="Primary">
             <a href="index.html" class="brand-logo" id="logo-btn">
-                <span class="logo-icon"><i class="fa-solid fa-gem"></i></span>
-                <span class="logo-text">Luxe<span class="logo-highlight">Shop</span></span>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                    </svg>
+                </span>
+                <span>LuxeShop</span>
             </a>
 
-            <!-- Search Bar in Header -->
-            <div class="nav-search-bar">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="global-search-input" placeholder="Search curated products, audio, gear..." autocomplete="off">
-                <button type="button" id="search-clear-btn" class="search-clear" style="display: none;">
-                    <i class="fa-solid fa-xmark"></i>
+            <ul class="nav-links">
+                <li><a href="#catalog-section" id="nav-catalog">Shop</a></li>
+                <li><button type="button" class="nav-link-btn" id="nav-audio-btn">Audio</button></li>
+                <li><button type="button" class="nav-link-btn" id="nav-orders-btn">Orders</button></li>
+            </ul>
+
+            <div class="nav-search">
+                <span class="nav-search-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                </span>
+                <label for="global-search-input" class="sr-only">Search products</label>
+                <input type="text" id="global-search-input" placeholder="Search gear" autocomplete="off">
+                <button type="button" id="search-clear-btn" class="search-clear" style="display: none;" aria-label="Clear search">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12"></path>
+                    </svg>
                 </button>
             </div>
 
-            <!-- Navigation Links -->
-            <ul class="nav-links">
-                <li><a href="#products-section" class="active" id="nav-catalog"><i class="fa-solid fa-compass"></i> Catalog</a></li>
-                <li><a href="#features-section" id="nav-features"><i class="fa-solid fa-layer-group"></i> Architecture</a></li>
-                <li><a href="/api/health" target="_blank" id="nav-health-link" class="badge-link"><span class="pulse-dot"></span> API Status</a></li>
-            </ul>
-
-            <!-- Action Buttons -->
             <div class="nav-actions">
-                <button class="icon-btn wishlist-btn" id="wishlist-toggle-btn" aria-label="Wishlist">
-                    <i class="fa-regular fa-heart"></i>
-                    <span class="badge-count" id="wishlist-count">0</span>
+                <button type="button" class="icon-btn" id="wishlist-toggle-btn" aria-label="Open wishlist">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                    </svg>
+                    <span class="badge-count empty" id="wishlist-count">0</span>
                 </button>
 
-                <button class="icon-btn cart-btn" id="cart-toggle-btn" aria-label="Toggle Shopping Cart">
-                    <i class="fa-solid fa-bag-shopping"></i>
-                    <span class="badge-count" id="cart-count">0</span>
+                <button type="button" class="icon-btn" id="cart-toggle-btn" aria-label="Open shopping bag">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                        <path d="M3 6h18"></path>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="badge-count empty" id="cart-count">0</span>
                 </button>
 
                 <div id="auth-buttons" class="auth-group">
-                    <a href="login.html" class="btn btn-outline" id="nav-login">Sign In</a>
-                    <a href="signup.html" class="btn btn-primary" id="nav-signup">Sign Up</a>
+                    <a href="login.html" class="btn btn-ghost btn-sm" id="nav-login">Sign in</a>
+                    <a href="signup.html" class="btn btn-primary btn-sm" id="nav-signup">Create account</a>
                 </div>
             </div>
         </nav>
     </header>
 
-    <!-- Hero Showcase Section -->
-    <section class="hero-showcase">
-        <div class="hero-content">
-            <div class="hero-pill-badge">
-                <span class="pill-sparkle"><i class="fa-solid fa-bolt"></i></span>
-                <span>Cloud-Native • Kubernetes EKS • Microservices</span>
-            </div>
-            <h1 class="hero-title">
-                Curated Luxury for the <br>
-                <span class="gradient-text">Modern Tech Generation</span>
-            </h1>
-            <p class="hero-subtitle">
-                Explore handcrafted tech essentials, studio audio, and ergonomic workspaces built on a resilient, auto-scaling cloud infrastructure.
-            </p>
-            <div class="hero-actions">
-                <a href="#products-section" class="btn btn-primary btn-lg">
-                    <i class="fa-solid fa-arrow-down"></i> Explore Collections
-                </a>
-                <a href="#features-section" class="btn btn-glass btn-lg">
-                    <i class="fa-solid fa-server"></i> Stack Overview
-                </a>
-            </div>
+    <main class="main-content">
+        <section class="hero-section">
+            <div class="wrap">
+                <div class="hero-grid">
+                    <div>
+                        <span class="hero-kicker">Desk &amp; Studio Collection</span>
+                        <h1 class="hero-title">Precision hardware for focused workspaces</h1>
+                        <p class="hero-subtitle">
+                            Mechanical keyboards, active noise-canceling audio, ergonomic seating, and ambient lighting engineered for daily studio use.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="#catalog-section" class="btn btn-primary btn-lg">Shop collection</a>
+                            <button type="button" class="btn btn-secondary btn-lg" id="hero-featured-cat-btn">Browse electronics</button>
+                        </div>
 
-            <!-- Stats Bar -->
-            <div class="hero-stats">
-                <div class="stat-item">
-                    <span class="stat-number">99.99%</span>
-                    <span class="stat-label">K8s Uptime</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span class="stat-number">&lt; 15ms</span>
-                    <span class="stat-label">Cache Latency</span>
-                </div>
-                <div class="stat-divider"></div>
-                <div class="stat-item">
-                    <span class="stat-number">100%</span>
-                    <span class="stat-label">Encrypted JWT</span>
-                </div>
-            </div>
-        </div>
-    </section>
+                        <div class="hero-assurances">
+                            <div class="assurance-item">
+                                <span class="assurance-title">Free express shipping</span>
+                                <span class="assurance-sub">On orders over $150</span>
+                            </div>
+                            <div class="assurance-item">
+                                <span class="assurance-title">2-year warranty</span>
+                                <span class="assurance-sub">Direct hardware coverage</span>
+                            </div>
+                            <div class="assurance-item">
+                                <span class="assurance-title">30-day returns</span>
+                                <span class="assurance-sub">Prepaid return label</span>
+                            </div>
+                        </div>
+                    </div>
 
-    <!-- Main Container -->
-    <main class="container">
-        <!-- Products & Filter Section -->
-        <section class="products-section" id="products-section">
-            <div class="section-header">
-                <div>
-                    <h2 class="section-title">Signature Catalog</h2>
-                    <p class="section-desc">Hand-picked gear engineered for performance and aesthetic perfection.</p>
-                </div>
-
-                <!-- Sort Dropdown -->
-                <div class="sort-wrapper">
-                    <label for="sort-select" class="sort-label"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort:</label>
-                    <select id="sort-select" class="custom-select">
-                        <option value="featured">Featured Picks</option>
-                        <option value="price_asc">Price: Low to High</option>
-                        <option value="price_desc">Price: High to Low</option>
-                        <option value="name_asc">Name: A to Z</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Category Filter Pills -->
-            <div class="category-pills" id="category-pills">
-                <button class="category-pill active" data-category="all">
-                    <i class="fa-solid fa-border-all"></i> All Products
-                </button>
-                <button class="category-pill" data-category="Electronics">
-                    <i class="fa-solid fa-microchip"></i> Electronics
-                </button>
-                <button class="category-pill" data-category="Audio">
-                    <i class="fa-solid fa-headphones"></i> Audio
-                </button>
-                <button class="category-pill" data-category="Wearables">
-                    <i class="fa-solid fa-clock"></i> Wearables
-                </button>
-                <button class="category-pill" data-category="Furniture">
-                    <i class="fa-solid fa-chair"></i> Furniture
-                </button>
-                <button class="category-pill" data-category="Home Decor">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Home Decor
-                </button>
-            </div>
-
-            <!-- Product Cards Grid -->
-            <div class="products-grid" id="products-container">
-                <div class="loading-state">
-                    <div class="spinner"></div>
-                    <p>Connecting to LuxeShop microservices cluster...</p>
+                    <div class="hero-feature-card" id="hero-feature-card">
+                        <div class="hero-feature-media">
+                            <img id="hero-feature-img" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Nebula Active Noise-Canceling Headphones">
+                        </div>
+                        <div class="hero-feature-body">
+                            <div>
+                                <div class="hero-feature-label" id="hero-feature-cat">Featured release</div>
+                                <div class="hero-feature-name" id="hero-feature-name">Nebula Active Noise-Canceling Headphones</div>
+                            </div>
+                            <div class="hero-feature-cta">
+                                <span class="hero-feature-price tabular" id="hero-feature-price">$299.99</span>
+                                <button type="button" class="btn btn-primary btn-sm" id="hero-add-btn">Add to bag</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- DevOps Architecture Highlights -->
-        <section class="features-section" id="features-section">
-            <div class="section-header center">
-                <h2 class="section-title">Under the Hood Architecture</h2>
-                <p class="section-desc">Designed according to INT378 Advancements in Cloud and DevOps standards.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-card glass-card">
-                    <div class="feature-icon"><i class="fa-brands fa-docker"></i></div>
-                    <h3>Docker Microservices</h3>
-                    <p>Independent multi-stage Docker builds for frontend Nginx and backend Node.js microservices with health checks.</p>
+        <section class="catalog-section" id="catalog-section">
+            <div class="wrap">
+                <div class="catalog-header">
+                    <div>
+                        <h2 class="section-title">All Products</h2>
+                        <p class="section-desc" id="catalog-count-label">Curated hardware and workspace essentials.</p>
+                    </div>
                 </div>
 
-                <div class="feature-card glass-card">
-                    <div class="feature-icon"><i class="fa-solid fa-dharmachakra"></i></div>
-                    <h3>Kubernetes Autoscaling</h3>
-                    <p>Automated Horizontal Pod Autoscaler (HPA), Ingress controllers, and isolated NetworkPolicies.</p>
+                <div class="catalog-controls">
+                    <div class="category-pills" id="category-pills" role="tablist" aria-label="Filter by category">
+                        <button type="button" class="category-pill active" data-category="all">All</button>
+                        <button type="button" class="category-pill" data-category="Electronics">Electronics</button>
+                        <button type="button" class="category-pill" data-category="Audio">Audio</button>
+                        <button type="button" class="category-pill" data-category="Wearables">Wearables</button>
+                        <button type="button" class="category-pill" data-category="Furniture">Furniture</button>
+                        <button type="button" class="category-pill" data-category="Home Decor">Home Decor</button>
+                    </div>
+
+                    <div class="sort-wrapper">
+                        <label for="sort-select" class="sort-label">Sort</label>
+                        <select id="sort-select" class="custom-select">
+                            <option value="featured">Featured</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="name_asc">Name: A to Z</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="feature-card glass-card">
-                    <div class="feature-icon"><i class="fa-solid fa-cubes-stacked"></i></div>
-                    <h3>Terraform IaC</h3>
-                    <p>Declarative infrastructure provisioning for AWS VPC, Subnets, ECR repositories, and EKS Cluster.</p>
-                </div>
-
-                <div class="feature-card glass-card">
-                    <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <h3>Observability & Metrics</h3>
-                    <p>Prometheus scraper collecting live HTTP latency and connection metrics visualized on Grafana dashboards.</p>
+                <div class="products-grid" id="products-container">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading catalog...</p>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Slide-out Shopping Cart Panel -->
-    <div class="cart-backdrop" id="cart-backdrop"></div>
-    <aside class="cart-panel" id="cart-panel" aria-label="Shopping Cart">
-        <div class="cart-header">
-            <div class="cart-title-group">
+    <!-- Bag Drawer -->
+    <div class="drawer-backdrop" id="cart-backdrop"></div>
+    <aside class="drawer-panel" id="cart-panel" aria-label="Shopping Bag">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
                 <h3>Your Bag</h3>
-                <span class="cart-items-tag" id="cart-items-tag">0 items</span>
+                <span class="drawer-count-tag" id="cart-items-tag">0 items</span>
             </div>
-            <button class="close-btn" id="close-cart-btn" aria-label="Close Bag">
-                <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="icon-btn" id="close-cart-btn" aria-label="Close bag">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
             </button>
         </div>
 
-        <div class="cart-items-container" id="cart-items-container">
-            <!-- Dynamically populated -->
-        </div>
+        <div class="drawer-body" id="cart-items-container"></div>
 
-        <div class="cart-footer">
+        <div class="drawer-footer">
             <div class="promo-box">
-                <input type="text" id="promo-input" placeholder="Promo code (try 'CLOUD10')">
-                <button type="button" id="promo-apply-btn" class="btn btn-outline btn-sm">Apply</button>
+                <label for="promo-input" class="sr-only">Promo code</label>
+                <input type="text" id="promo-input" class="field-input" placeholder="Promo code (LUXE10)">
+                <button type="button" id="promo-apply-btn" class="btn btn-secondary btn-sm">Apply</button>
+            </div>
+
+            <div class="shipping-fields" id="shipping-fields">
+                <input type="text" id="ship-street" class="field-input full-span" placeholder="Street address" autocomplete="street-address">
+                <input type="text" id="ship-city" class="field-input" placeholder="City" autocomplete="address-level2">
+                <input type="text" id="ship-state" class="field-input" placeholder="State" autocomplete="address-level1">
+                <input type="text" id="ship-zip" class="field-input" placeholder="Postal code" autocomplete="postal-code">
+                <input type="text" id="ship-country" class="field-input" placeholder="Country" value="India" autocomplete="country-name">
             </div>
 
             <div class="cart-summary">
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <span id="cart-subtotal">$0.00</span>
+                    <span class="mono" id="cart-subtotal">$0.00</span>
                 </div>
-                <div class="summary-row discount-row" id="discount-row" style="display: none;">
-                    <span>Discount</span>
-                    <span id="cart-discount" class="text-success">-$0.00</span>
+                <div class="summary-row" id="discount-row" style="display: none;">
+                    <span>Discount (10%)</span>
+                    <span class="mono text-positive" id="cart-discount">-$0.00</span>
                 </div>
                 <div class="summary-row total-row">
                     <span>Total</span>
-                    <span id="cart-total-price">$0.00</span>
+                    <span class="mono" id="cart-total-price">$0.00</span>
                 </div>
             </div>
 
-            <button class="btn btn-primary btn-block checkout-btn" id="checkout-btn">
-                <i class="fa-solid fa-lock"></i> Secure Checkout
-            </button>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="checkout-btn">Place order</button>
         </div>
     </aside>
 
-    <!-- Wishlist Drawer / Modal -->
-    <div class="wishlist-backdrop" id="wishlist-backdrop"></div>
-    <aside class="wishlist-panel" id="wishlist-panel" aria-label="Saved Items">
-        <div class="cart-header">
-            <div class="cart-title-group">
-                <h3>Saved Wishlist</h3>
-                <span class="cart-items-tag" id="wishlist-items-tag">0 items</span>
+    <!-- Wishlist Drawer -->
+    <div class="drawer-backdrop" id="wishlist-backdrop"></div>
+    <aside class="drawer-panel" id="wishlist-panel" aria-label="Saved Wishlist">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h3>Saved Items</h3>
+                <span class="drawer-count-tag" id="wishlist-items-tag">0 items</span>
             </div>
-            <button class="close-btn" id="close-wishlist-btn" aria-label="Close Wishlist">
-                <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="icon-btn" id="close-wishlist-btn" aria-label="Close saved items">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
             </button>
         </div>
-        <div class="wishlist-items-container" id="wishlist-items-container">
-            <!-- Dynamically populated -->
-        </div>
+        <div class="drawer-body" id="wishlist-items-container"></div>
     </aside>
 
-    <!-- Toast Notification Container -->
+    <!-- Orders Drawer -->
+    <div class="drawer-backdrop" id="orders-backdrop"></div>
+    <aside class="drawer-panel" id="orders-panel" aria-label="Order History">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h3>Your Orders</h3>
+                <span class="drawer-count-tag" id="orders-count-tag">0 orders</span>
+            </div>
+            <button type="button" class="icon-btn" id="close-orders-btn" aria-label="Close orders">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-body" id="orders-items-container"></div>
+    </aside>
+
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-brand">
-                <a href="index.html" class="brand-logo">
-                    <span class="logo-icon"><i class="fa-solid fa-gem"></i></span>
-                    <span class="logo-text">Luxe<span class="logo-highlight">Shop</span></span>
-                </a>
-                <p>Engineered for high-concurrency cloud workloads with automated CI/CD and self-healing Kubernetes clusters.</p>
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="brand-logo">
+                        <span class="brand-mark" aria-hidden="true">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                            </svg>
+                        </span>
+                        <span>LuxeShop</span>
+                    </a>
+                    <p>Precision hardware, acoustic headphones, and ergonomic workspace tools crafted for everyday reliability.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="#catalog-section">All products</a></li>
+                        <li><button type="button" class="footer-cat-btn" data-category="Electronics">Electronics</button></li>
+                        <li><button type="button" class="footer-cat-btn" data-category="Audio">Audio</button></li>
+                        <li><button type="button" class="footer-cat-btn" data-category="Furniture">Furniture</button></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Account</h4>
+                    <ul>
+                        <li><a href="login.html">Sign in</a></li>
+                        <li><a href="signup.html">Create account</a></li>
+                        <li><button type="button" id="footer-orders-btn">Order history</button></li>
+                        <li><button type="button" id="footer-wishlist-btn">Saved items</button></li>
+                    </ul>
+                </div>
             </div>
-            <div class="footer-links">
-                <h4>System Architecture</h4>
-                <ul>
-                    <li><a href="/api/health" target="_blank"><i class="fa-solid fa-heart-pulse"></i> Cluster Health</a></li>
-                    <li><a href="/metrics" target="_blank"><i class="fa-solid fa-chart-simple"></i> Prometheus Scrape</a></li>
-                    <li><a href="http://localhost:3005" target="_blank"><i class="fa-solid fa-gauge-high"></i> Grafana Monitor</a></li>
-                </ul>
-            </div>
-            <div class="footer-meta">
-                <h4>Coursework</h4>
-                <p>INT378 Advancements in Cloud and DevOps</p>
-                <p class="copyright">&copy; 2026 LuxeShop. High-Availability MERN + DevOps Project.</p>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 LuxeShop. All rights reserved.</span>
+                <span>support@luxeshop.example</span>
             </div>
         </div>
     </footer>
