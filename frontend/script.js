@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatCurrency(value) {
-        return `$${Number(value || 0).toFixed(2)}`;
+        return `₹${Number(value || 0).toFixed(2)}`;
     }
 
     function heartSvg(filled) {
@@ -459,10 +459,10 @@ document.addEventListener('DOMContentLoaded', () => {
             chips.push({ key: 'category', label: state.filters.category });
         }
         if (state.filters.minPrice !== '') {
-            chips.push({ key: 'minPrice', label: `Min $${state.filters.minPrice}` });
+            chips.push({ key: 'minPrice', label: `Min ₹${state.filters.minPrice}` });
         }
         if (state.filters.maxPrice !== '') {
-            chips.push({ key: 'maxPrice', label: `Max $${state.filters.maxPrice}` });
+            chips.push({ key: 'maxPrice', label: `Max ₹${state.filters.maxPrice}` });
         }
 
         if (chips.length === 0) {
@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${heartSvg(isWishlisted)}
                             </button>
                         </div>
-                        <div class="form-hint">Rated ${Number(p.rating || 4.8).toFixed(1)} / 5 (${Number(p.reviewCount || 0)} reviews) · Free shipping on orders over $${state.freeShippingThreshold}</div>
+                        <div class="form-hint">Rated ${Number(p.rating || 4.8).toFixed(1)} / 5 (${Number(p.reviewCount || 0)} reviews) · Free shipping on orders over ₹${state.freeShippingThreshold}</div>
                     </div>
                 </div>
                 ${relatedHtml}

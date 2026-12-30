@@ -17,7 +17,7 @@ const defaultCoupons = [
         value: 10,
         minOrderAmount: 50,
         maxDiscount: 60,
-        description: '10% off orders of $50 or more (up to $60).',
+        description: '10% off orders of ₹50 or more (up to ₹60).',
         active: true
     },
     {
@@ -26,7 +26,7 @@ const defaultCoupons = [
         value: 15,
         minOrderAmount: 200,
         maxDiscount: 75,
-        description: '15% off studio orders of $200 or more (up to $75).',
+        description: '15% off studio orders of ₹200 or more (up to ₹75).',
         active: true
     },
     {
@@ -35,7 +35,7 @@ const defaultCoupons = [
         value: 20,
         minOrderAmount: 100,
         maxDiscount: null,
-        description: '$20 off any order of $100 or more.',
+        description: '₹20 off any order of ₹100 or more.',
         active: true
     },
     {
@@ -44,7 +44,7 @@ const defaultCoupons = [
         value: 10,
         minOrderAmount: 0,
         maxDiscount: 50,
-        description: '10% off sitewide (up to $50).',
+        description: '10% off sitewide (up to ₹50).',
         active: true
     }
 ];
@@ -90,7 +90,7 @@ async function evaluateCoupon(rawCode, subtotal) {
         return {
             valid: false,
             status: 400,
-            message: `Coupon "${code}" requires a minimum subtotal of $${coupon.minOrderAmount.toFixed(2)}.`
+            message: `Coupon "${code}" requires a minimum subtotal of ₹${coupon.minOrderAmount.toFixed(2)}.`
         };
     }
 
@@ -123,7 +123,7 @@ async function evaluateCoupon(rawCode, subtotal) {
         discountAmount,
         shippingCost,
         totalPrice,
-        message: `${coupon.code} applied — you save $${discountAmount.toFixed(2)}.`
+        message: `${coupon.code} applied — you save ₹${discountAmount.toFixed(2)}.`
     };
 }
 
