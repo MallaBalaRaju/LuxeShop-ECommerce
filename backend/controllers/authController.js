@@ -89,3 +89,15 @@ exports.login = async (req, res) => {
         });
     }
 };
+
+// Get Authenticated User Profile
+exports.getMe = async (req, res) => {
+    res.status(200).json({
+        user: {
+            id: req.user._id,
+            username: req.user.username,
+            email: req.user.email,
+            role: req.user.role
+        }
+    });
+};

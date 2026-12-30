@@ -70,11 +70,11 @@ const validateProductQuery = (req, res, next) => {
     if (limit && (isNaN(limit) || parseInt(limit) < 1 || parseInt(limit) > 100)) {
         return res.status(400).json({ message: 'Limit must be between 1 and 100' });
     }
-    if (minPrice && isNaN(minPrice)) {
-        return res.status(400).json({ message: 'minPrice must be a number' });
+    if (minPrice !== undefined && minPrice !== '' && (isNaN(minPrice) || parseFloat(minPrice) < 0)) {
+        return res.status(400).json({ message: 'minPrice must be a non-negative number' });
     }
-    if (maxPrice && isNaN(maxPrice)) {
-        return res.status(400).json({ message: 'maxPrice must be a number' });
+    if (maxPrice !== undefined && maxPrice !== '' && (isNaN(maxPrice) || parseFloat(maxPrice) < 0)) {
+        return res.status(400).json({ message: 'maxPrice must be a non-negative number' });
     }
     if (minPrice && maxPrice && parseFloat(minPrice) > parseFloat(maxPrice)) {
         return res.status(400).json({ message: 'minPrice cannot be greater than maxPrice' });

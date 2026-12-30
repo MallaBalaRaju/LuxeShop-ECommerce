@@ -697,3 +697,100 @@ describe('404 Handler, CORS, and Metrics Labels', () => {
         expect(res.text).toContain('route="unmatched"');
     });
 });
+
+// ==========================================
+// 13. Auth Profile, Product Details, Coupons & Simulated Checkout
+// ==========================================
+describe('Enhanced Storefront APIs', () => {
+    it('GET /api/auth/me should return authenticated user profile', async () => {
+        const res = await request(app)
+            .get('/api/auth/me')
+            .set('Authorization', `Bearer ${userToken}`);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.user.email).toBe('test@luxeshop.com');
+        expect(res.body.user.password).toBeUndefined();
+    });
+
+    it('GET /api/products/:id should return product details and related products', async () => {
+        const res = await request(app).get(`/api/products/${productId}`);
+        expect(res.statusCode).toBe(200);
+        expect(res.body.product._id).toBe(productId);
+        expect(Array.isArray(res.body.relatedProducts)).toBe(true);
+    });
+
+    it('GET /api/products/:id should reject invalid ObjectId with 400', async () => {
+        const res = await request(app).get('/api/products/not-an-id');
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('GET /api/products?minPrice=-10 should reject negative price', async () => {
+        const res = await request(app).get('/api/products?minPrice=-10');
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('GET /api/coupons should list active demo coupons', async () => {
+        const res = await request(app).get('/api/coupons');
+        expect(res.statusCode).toBe(200);
+        expect(Array.isArray(res.body.coupons)).toBe(true);
+        expect(res.body.coupons.some(c => c.code === 'LUXE10')).toBe(true);
+    });
+
+    it('POST /api/coupons/validate should compute discount server-side', async () => {
+        const res = await request(app)
+            .post('/api/coupons/validate')
+            .send({
+                code: 'luxe10',
+                items: [{ product: productId, quantity: 2 }]
+            });
+        expect(res.statusCode).toBe(200);
+        expect(res.body.valid).toBe(true);
+        expect(res.body.coupon.code).toBe('LUXE10');
+        expect(res.body.discountAmount).toBeGreaterThan(0);
+        expect(res.body.totalPrice).toBeCloseTo(res.body.subtotal - res.body.discountAmount + res.body.shippingCost, 2);
+    });
+
+    it('POST /api/coupons/validate should reject unknown coupon', async () => {
+        const res = await request(app)
+            .post('/api/coupons/validate')
+            .send({ code: 'FAKE999', subtotal: 200 });
+        expect(res.statusCode).toBe(404);
+        expect(res.body.valid).toBe(false);
+    });
+
+    it('POST /api/orders should apply coupon and simulate payment server-side', async () => {
+        const res = await request(app)
+            .post('/api/orders')
+            .set('Authorization', `Bearer ${userToken}`)
+            .send({
+                items: [{ product: productId, quantity: 2 }],
+                couponCode: 'LUXE10',
+                paymentMethod: 'simulated_card',
+                simulatePayment: true,
+                shippingAddress: {
+                    street: '42 Pine Avenue',
+                    city: 'Bengaluru',
+                    state: 'KA',
+                    zipCode: '560001',
+                    country: 'India'
+                }
+            });
+        expect(res.statusCode).toBe(201);
+        expect(res.body.order.status).toBe('confirmed');
+        expect(res.body.order.paymentStatus).toBe('completed');
+        expect(res.body.order.paymentReference).toMatch(/^DEMO-/);
+        expect(res.body.order.couponCode).toBe('LUXE10');
+        expect(res.body.order.discountAmount).toBeGreaterThan(0);
+        expect(res.body.order.totalPrice).toBeCloseTo(
+            res.body.order.subtotal - res.body.order.discountAmount + res.body.order.shippingCost,
+            2
+        );
+
+        // Cancelling a completed simulated payment order should mark it refunded
+        const cancelRes = await request(app)
+            .put(`/api/orders/${res.body.order._id}/cancel`)
+            .set('Authorization', `Bearer ${userToken}`);
+        expect(cancelRes.statusCode).toBe(200);
+        expect(cancelRes.body.order.status).toBe('cancelled');
+        expect(cancelRes.body.order.paymentStatus).toBe('refunded');
+    });
+});

@@ -14,6 +14,7 @@ const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const wishlistRoutes = require('./routes/wishlistRoutes');
+const couponRoutes = require('./routes/couponRoutes');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
 // Load environment variables
@@ -82,6 +83,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/coupons', couponRoutes);
 
 // Prometheus Metrics scraping endpoint
 app.get('/metrics', async (req, res) => {
@@ -106,7 +108,8 @@ app.get('/', (req, res) => {
             products: '/api/products',
             auth: '/api/auth',
             orders: '/api/orders',
-            wishlist: '/api/wishlist'
+            wishlist: '/api/wishlist',
+            coupons: '/api/coupons'
         }
     });
 });

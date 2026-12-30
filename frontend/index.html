@@ -3,26 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="LuxeShop — Precision desk hardware, studio audio, and ergonomic workspace essentials.">
-    <title>LuxeShop | Desk Hardware &amp; Studio Gear</title>
+    <meta name="description" content="LuxeShop — Refined desk hardware, studio acoustics, ergonomic seating, and workspace lighting.">
+    <title>LuxeShop — Studio Hardware &amp; Workspace Essentials</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header class="site-header">
-        <nav class="navbar" aria-label="Primary">
-            <a href="index.html" class="brand-logo" id="logo-btn">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 3h12l4 6-10 13L2 9z"></path>
-                    </svg>
-                </span>
-                <span>LuxeShop</span>
-            </a>
+    <!-- Subtle Studio Notice Bar -->
+    <div class="announcement-bar">
+        <div class="wrap announcement-inner">
+            <span>Complimentary express shipping on orders over $150</span>
+            <span class="announcement-sep" aria-hidden="true">·</span>
+            <span>Use code <strong class="mono">LUXE10</strong> for 10% off orders $50+</span>
+        </div>
+    </div>
 
-            <div class="nav-search">
+    <!-- Primary Sticky Navigation -->
+    <header class="site-header" id="site-header">
+        <nav class="navbar wrap" aria-label="Primary">
+            <div class="nav-left">
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+
+                <a href="index.html" class="brand-logo" id="logo-btn">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3 4 9l8 12 8-12-8-6Z"></path>
+                            <path d="M4 9h16"></path>
+                        </svg>
+                    </span>
+                    <span class="brand-wordmark">LuxeShop</span>
+                </a>
+
+                <div class="nav-links" aria-label="Sections">
+                    <a href="#hero-section" class="nav-link">Home</a>
+                    <a href="#categories-section" class="nav-link">Collections</a>
+                    <a href="#catalog-section" class="nav-link">Catalog</a>
+                    <button type="button" class="nav-link nav-link-btn" id="nav-orders-btn">Orders</button>
+                </div>
+            </div>
+
+            <form class="nav-search" id="nav-search-form" role="search">
                 <span class="nav-search-icon" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -30,24 +58,24 @@
                     </svg>
                 </span>
                 <label for="global-search-input" class="sr-only">Search products</label>
-                <input type="text" id="global-search-input" placeholder="Search gear" autocomplete="off">
-                <button type="button" id="search-clear-btn" class="search-clear" style="display: none;" aria-label="Clear search">
+                <input type="search" id="global-search-input" placeholder="Search products, brands..." autocomplete="off">
+                <button type="button" id="search-clear-btn" class="search-clear" hidden aria-label="Clear search">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 6 6 18M6 6l12 12"></path>
                     </svg>
                 </button>
-            </div>
+            </form>
 
             <div class="nav-actions">
                 <button type="button" class="icon-btn" id="wishlist-toggle-btn" aria-label="Open wishlist">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
                     </svg>
                     <span class="badge-count empty" id="wishlist-count">0</span>
                 </button>
 
                 <button type="button" class="icon-btn" id="cart-toggle-btn" aria-label="Open shopping bag">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
                         <path d="M3 6h18"></path>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -57,221 +85,289 @@
 
                 <div id="auth-buttons" class="auth-group">
                     <a href="login.html" class="btn btn-ghost btn-sm" id="nav-login">Sign in</a>
-                    <a href="signup.html" class="btn btn-primary btn-sm" id="nav-signup">Create account</a>
+                    <a href="signup.html" class="btn btn-primary btn-sm" id="nav-signup">Register</a>
                 </div>
             </div>
         </nav>
     </header>
 
+    <!-- Mobile Navigation Drawer -->
+    <div class="drawer-backdrop" id="mobile-nav-backdrop"></div>
+    <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile menu">
+        <div class="drawer-header">
+            <span class="brand-wordmark">Menu</span>
+            <button type="button" class="icon-btn" id="close-mobile-nav-btn" aria-label="Close menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="mobile-nav-body">
+            <form class="mobile-search-form" id="mobile-search-form" role="search">
+                <label for="mobile-search-input" class="sr-only">Search products</label>
+                <input type="search" id="mobile-search-input" class="field-input" placeholder="Search products..." autocomplete="off">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            </form>
+            <nav class="mobile-nav-links" aria-label="Mobile navigation">
+                <a href="#hero-section" class="mobile-nav-link">Home</a>
+                <a href="#categories-section" class="mobile-nav-link">Collections</a>
+                <a href="#catalog-section" class="mobile-nav-link">Catalog</a>
+                <button type="button" class="mobile-nav-link" id="mobile-orders-btn">Order history</button>
+                <button type="button" class="mobile-nav-link" id="mobile-wishlist-btn">Saved items</button>
+            </nav>
+            <div class="mobile-auth-section" id="mobile-auth-buttons"></div>
+        </div>
+    </aside>
+
     <main class="main-content">
-        <section class="hero-section">
+        <!-- Editorial Hero Section -->
+        <section class="hero-section" id="hero-section">
             <div class="wrap">
                 <div class="hero-grid">
-                    <div>
-                        <span class="hero-kicker">Desk &amp; Studio Collection</span>
-                        <h1 class="hero-title">Precision hardware for focused workspaces</h1>
+                    <div class="hero-copy">
+                        <p class="hero-eyebrow">Studio &amp; Workspace Goods</p>
+                        <h1 class="hero-title">Objects built for quiet, focused work</h1>
                         <p class="hero-subtitle">
-                            Mechanical keyboards, active noise-canceling audio, ergonomic seating, and ambient lighting engineered for daily studio use.
+                            Machined keyboards, acoustic headphones, architectural lighting, and ergonomic seating — selected for tactile quality and everyday longevity.
                         </p>
                         <div class="hero-actions">
-                            <a href="#catalog-section" class="btn btn-primary btn-lg">Shop collection</a>
-                            <button type="button" class="btn btn-secondary btn-lg" id="hero-featured-cat-btn">Browse electronics</button>
+                            <a href="#catalog-section" class="btn btn-primary btn-lg">Shop catalog</a>
+                            <button type="button" class="btn btn-secondary btn-lg" id="hero-audio-btn">Explore audio</button>
                         </div>
 
-                        <div class="hero-assurances">
-                            <div class="assurance-item">
-                                <span class="assurance-title">Free express shipping</span>
-                                <span class="assurance-sub">On orders over $150</span>
+                        <dl class="hero-guarantees">
+                            <div class="guarantee-item">
+                                <dt>Complimentary shipping</dt>
+                                <dd>On orders over $150</dd>
                             </div>
-                            <div class="assurance-item">
-                                <span class="assurance-title">2-year warranty</span>
-                                <span class="assurance-sub">Direct hardware coverage</span>
+                            <div class="guarantee-item">
+                                <dt>Two-year coverage</dt>
+                                <dd>Direct hardware warranty</dd>
                             </div>
-                            <div class="assurance-item">
-                                <span class="assurance-title">30-day returns</span>
-                                <span class="assurance-sub">Prepaid return label</span>
+                            <div class="guarantee-item">
+                                <dt>Thirty-day returns</dt>
+                                <dd>Unused studio condition</dd>
                             </div>
-                        </div>
+                        </dl>
                     </div>
 
-                    <div class="hero-feature-card" id="hero-feature-card">
-                        <div class="hero-feature-media">
+                    <article class="hero-showcase" id="hero-feature-card">
+                        <button type="button" class="hero-showcase-media" id="hero-detail-btn" aria-label="View featured product details">
                             <img id="hero-feature-img" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Nebula Active Noise-Canceling Headphones">
-                        </div>
-                        <div class="hero-feature-body">
-                            <div>
-                                <div class="hero-feature-label" id="hero-feature-cat">Featured release</div>
-                                <div class="hero-feature-name" id="hero-feature-name">Nebula Active Noise-Canceling Headphones</div>
+                        </button>
+                        <div class="hero-showcase-footer">
+                            <div class="hero-showcase-meta">
+                                <span class="hero-showcase-tag" id="hero-feature-cat">Featured · Audio</span>
+                                <h2 class="hero-showcase-name" id="hero-feature-name">Nebula Active Noise-Canceling Headphones</h2>
                             </div>
-                            <div class="hero-feature-cta">
-                                <span class="hero-feature-price tabular" id="hero-feature-price">$299.99</span>
+                            <div class="hero-showcase-actions">
+                                <span class="hero-showcase-price tabular" id="hero-feature-price">$299.99</span>
                                 <button type="button" class="btn btn-primary btn-sm" id="hero-add-btn">Add to bag</button>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <section class="catalog-section" id="catalog-section">
+        <!-- Curated Collections Band -->
+        <section class="categories-section" id="categories-section" aria-labelledby="categories-heading">
             <div class="wrap">
-                <div class="catalog-header">
+                <div class="section-header-row">
                     <div>
-                        <h2 class="section-title">All Products</h2>
-                        <p class="section-desc" id="catalog-count-label">Curated hardware and workspace essentials.</p>
+                        <p class="section-eyebrow">Browse by room &amp; craft</p>
+                        <h2 class="section-title" id="categories-heading">Curated collections</h2>
                     </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="view-all-collections-btn">View all products</button>
                 </div>
 
-                <div class="catalog-controls">
-                    <div class="category-pills" id="category-pills" role="tablist" aria-label="Filter by category">
-                        <button type="button" class="category-pill active" data-category="all">All</button>
-                        <button type="button" class="category-pill" data-category="Electronics">Electronics</button>
-                        <button type="button" class="category-pill" data-category="Audio">Audio</button>
-                        <button type="button" class="category-pill" data-category="Wearables">Wearables</button>
-                        <button type="button" class="category-pill" data-category="Furniture">Furniture</button>
-                        <button type="button" class="category-pill" data-category="Home Decor">Home Decor</button>
+                <div class="collections-grid">
+                    <button type="button" class="collection-card" data-category="Electronics">
+                        <div class="collection-media">
+                            <img src="https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=700&q=80" alt="Mechanical keyboards and precision peripherals" loading="lazy">
+                        </div>
+                        <div class="collection-caption">
+                            <span class="collection-name">Electronics</span>
+                            <span class="collection-meta">Keyboards, optics &amp; storage</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="collection-card" data-category="Audio">
+                        <div class="collection-media">
+                            <img src="https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=700&q=80" alt="Studio monitors and noise-canceling headphones" loading="lazy">
+                        </div>
+                        <div class="collection-caption">
+                            <span class="collection-name">Audio</span>
+                            <span class="collection-meta">Headphones &amp; speakers</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="collection-card" data-category="Furniture">
+                        <div class="collection-media">
+                            <img src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=700&q=80" alt="Walnut desks and ergonomic seating" loading="lazy">
+                        </div>
+                        <div class="collection-caption">
+                            <span class="collection-name">Furniture</span>
+                            <span class="collection-meta">Walnut desks &amp; seating</span>
+                        </div>
+                    </button>
+
+                    <button type="button" class="collection-card" data-category="Home Decor">
+                        <div class="collection-media">
+                            <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80" alt="Architectural task lamps and studio lighting" loading="lazy">
+                        </div>
+                        <div class="collection-caption">
+                            <span class="collection-name">Home Decor</span>
+                            <span class="collection-meta">Task lamps &amp; lighting</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full Backend-Connected Catalog Section -->
+        <section class="catalog-section" id="catalog-section" aria-labelledby="catalog-heading">
+            <div class="wrap">
+                <div class="section-header-row">
+                    <div>
+                        <p class="section-eyebrow">Complete inventory</p>
+                        <h2 class="section-title" id="catalog-heading">The catalog</h2>
+                        <p class="section-desc" id="catalog-count-label">Loading available products...</p>
                     </div>
 
-                    <div class="sort-wrapper">
-                        <label for="sort-select" class="sort-label">Sort</label>
+                    <div class="catalog-sort-group">
+                        <label for="sort-select" class="sort-label">Sort by</label>
                         <select id="sort-select" class="custom-select">
                             <option value="featured">Featured</option>
-                            <option value="price_asc">Price: Low to High</option>
-                            <option value="price_desc">Price: High to Low</option>
+                            <option value="newest">Newest arrivals</option>
+                            <option value="price_asc">Price: Low to high</option>
+                            <option value="price_desc">Price: High to low</option>
                             <option value="name_asc">Name: A to Z</option>
+                            <option value="name_desc">Name: Z to A</option>
                         </select>
                     </div>
                 </div>
 
-                <div class="products-grid" id="products-container">
-                    <div class="loading-state">
-                        <div class="spinner"></div>
-                        <p>Loading catalog...</p>
+                <!-- Filter Toolbar -->
+                <div class="filter-toolbar">
+                    <div class="category-pills" id="category-pills" role="group" aria-label="Filter by category">
+                        <button type="button" class="category-pill active" data-category="all">All</button>
+                    </div>
+
+                    <form class="price-filter-form" id="price-filter-form">
+                        <span class="price-filter-label">Price</span>
+                        <label for="min-price-input" class="sr-only">Minimum price</label>
+                        <input type="number" id="min-price-input" class="price-input tabular" placeholder="Min" min="0" step="1">
+                        <span class="price-sep" aria-hidden="true">–</span>
+                        <label for="max-price-input" class="sr-only">Maximum price</label>
+                        <input type="number" id="max-price-input" class="price-input tabular" placeholder="Max" min="0" step="1">
+                        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+                    </form>
+                </div>
+
+                <!-- Active Filter Summary -->
+                <div class="active-filters" id="active-filters" hidden>
+                    <div class="active-filter-chips" id="active-filter-chips"></div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn">Clear all filters</button>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="products-grid" id="products-container" aria-live="polite">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+
+                <!-- Backend Pagination -->
+                <nav class="pagination-bar" id="pagination-bar" aria-label="Catalog pages" hidden>
+                    <span class="pagination-summary" id="pagination-summary"></span>
+                    <div class="pagination-controls" id="pagination-controls"></div>
+                </nav>
+            </div>
+        </section>
+
+        <!-- Solid Pine-Green Brand Standards Band -->
+        <section class="standards-band" aria-labelledby="standards-heading">
+            <div class="wrap standards-inner">
+                <div class="standards-copy">
+                    <p class="standards-eyebrow">The LuxeShop standard</p>
+                    <h2 class="standards-title" id="standards-heading">Honest materials, dependable service, transparent pricing</h2>
+                    <p class="standards-text">
+                        Every product is photographed accurately, priced server-side against MongoDB records, and paired with clear demo checkout and coupon validation.
+                    </p>
+                </div>
+                <div class="standards-metrics">
+                    <div class="standard-cell">
+                        <span class="standard-value tabular">4.8 / 5</span>
+                        <span class="standard-label">Average customer rating across the catalog</span>
+                    </div>
+                    <div class="standard-cell">
+                        <span class="standard-value tabular">$150</span>
+                        <span class="standard-label">Threshold for complimentary express delivery</span>
+                    </div>
+                    <div class="standard-cell">
+                        <span class="standard-value tabular">30 days</span>
+                        <span class="standard-label">Return window with prepaid shipping labels</span>
                     </div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Bag Drawer -->
-    <div class="drawer-backdrop" id="cart-backdrop"></div>
-    <aside class="drawer-panel" id="cart-panel" aria-label="Shopping Bag">
-        <div class="drawer-header">
-            <div class="drawer-title-group">
-                <h3>Your Bag</h3>
-                <span class="drawer-count-tag" id="cart-items-tag">0 items</span>
-            </div>
-            <button type="button" class="icon-btn" id="close-cart-btn" aria-label="Close bag">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-
-        <div class="drawer-body" id="cart-items-container"></div>
-
-        <div class="drawer-footer">
-            <div class="promo-box">
-                <label for="promo-input" class="sr-only">Promo code</label>
-                <input type="text" id="promo-input" class="field-input" placeholder="Promo code (LUXE10)">
-                <button type="button" id="promo-apply-btn" class="btn btn-secondary btn-sm">Apply</button>
-            </div>
-
-            <div class="shipping-fields" id="shipping-fields">
-                <input type="text" id="ship-street" class="field-input full-span" placeholder="Street address" autocomplete="street-address">
-                <input type="text" id="ship-city" class="field-input" placeholder="City" autocomplete="address-level2">
-                <input type="text" id="ship-state" class="field-input" placeholder="State" autocomplete="address-level1">
-                <input type="text" id="ship-zip" class="field-input" placeholder="Postal code" autocomplete="postal-code">
-                <input type="text" id="ship-country" class="field-input" placeholder="Country" value="India" autocomplete="country-name">
-            </div>
-
-            <div class="cart-summary">
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <span class="mono" id="cart-subtotal">$0.00</span>
-                </div>
-                <div class="summary-row" id="discount-row" style="display: none;">
-                    <span>Discount (10%)</span>
-                    <span class="mono text-positive" id="cart-discount">-$0.00</span>
-                </div>
-                <div class="summary-row total-row">
-                    <span>Total</span>
-                    <span class="mono" id="cart-total-price">$0.00</span>
-                </div>
-            </div>
-
-            <button type="button" class="btn btn-primary btn-lg btn-block" id="checkout-btn">Place order</button>
-        </div>
-    </aside>
-
-    <!-- Wishlist Drawer -->
-    <div class="drawer-backdrop" id="wishlist-backdrop"></div>
-    <aside class="drawer-panel" id="wishlist-panel" aria-label="Saved Wishlist">
-        <div class="drawer-header">
-            <div class="drawer-title-group">
-                <h3>Saved Items</h3>
-                <span class="drawer-count-tag" id="wishlist-items-tag">0 items</span>
-            </div>
-            <button type="button" class="icon-btn" id="close-wishlist-btn" aria-label="Close saved items">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-        <div class="drawer-body" id="wishlist-items-container"></div>
-    </aside>
-
-    <!-- Orders Drawer -->
-    <div class="drawer-backdrop" id="orders-backdrop"></div>
-    <aside class="drawer-panel" id="orders-panel" aria-label="Order History">
-        <div class="drawer-header">
-            <div class="drawer-title-group">
-                <h3>Your Orders</h3>
-                <span class="drawer-count-tag" id="orders-count-tag">0 orders</span>
-            </div>
-            <button type="button" class="icon-btn" id="close-orders-btn" aria-label="Close orders">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6 6 18M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-        <div class="drawer-body" id="orders-items-container"></div>
-    </aside>
-
-    <div class="toast-container" id="toast-container" aria-live="polite"></div>
-
+    <!-- Footer -->
     <footer class="site-footer">
         <div class="wrap">
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="index.html" class="brand-logo">
                         <span class="brand-mark" aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3 4 9l8 12 8-12-8-6Z"></path>
+                                <path d="M4 9h16"></path>
                             </svg>
                         </span>
-                        <span>LuxeShop</span>
+                        <span class="brand-wordmark">LuxeShop</span>
                     </a>
-                    <p>Precision hardware, acoustic headphones, and ergonomic workspace tools crafted for everyday reliability.</p>
+                    <p class="footer-desc">
+                        Thoughtful hardware, acoustic instruments, and ergonomic furniture built for calm workspaces.
+                    </p>
+                    <p class="footer-demo-note">
+                        Simulated checkout environment — no real payment card is charged.
+                    </p>
                 </div>
 
                 <div class="footer-col">
-                    <h4>Shop</h4>
+                    <h3>Collections</h3>
                     <ul>
-                        <li><a href="#catalog-section">All products</a></li>
+                        <li><a href="#catalog-section" id="footer-all-link">All products</a></li>
                         <li><button type="button" class="footer-cat-btn" data-category="Electronics">Electronics</button></li>
                         <li><button type="button" class="footer-cat-btn" data-category="Audio">Audio</button></li>
+                        <li><button type="button" class="footer-cat-btn" data-category="Wearables">Wearables</button></li>
                         <li><button type="button" class="footer-cat-btn" data-category="Furniture">Furniture</button></li>
+                        <li><button type="button" class="footer-cat-btn" data-category="Home Decor">Home Decor</button></li>
                     </ul>
                 </div>
 
                 <div class="footer-col">
-                    <h4>Account</h4>
+                    <h3>Account</h3>
                     <ul>
                         <li><a href="login.html">Sign in</a></li>
                         <li><a href="signup.html">Create account</a></li>
                         <li><button type="button" id="footer-orders-btn">Order history</button></li>
                         <li><button type="button" id="footer-wishlist-btn">Saved items</button></li>
+                        <li><button type="button" id="footer-bag-btn">Shopping bag</button></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Demo promo codes</h3>
+                    <ul class="footer-codes">
+                        <li><span class="code-chip mono">LUXE10</span> <span>10% off $50+</span></li>
+                        <li><span class="code-chip mono">PINE15</span> <span>15% off $200+</span></li>
+                        <li><span class="code-chip mono">WELCOME20</span> <span>$20 off $100+</span></li>
                     </ul>
                 </div>
             </div>
@@ -282,6 +378,149 @@
             </div>
         </div>
     </footer>
+
+    <!-- Product Details Modal -->
+    <div class="modal-backdrop" id="product-modal-backdrop" hidden></div>
+    <div class="modal-dialog product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" hidden>
+        <button type="button" class="icon-btn modal-close-btn" id="close-product-modal-btn" aria-label="Close product details">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+        </button>
+        <div class="product-modal-content" id="product-modal-content"></div>
+    </div>
+
+    <!-- Demo Checkout Modal -->
+    <div class="modal-backdrop" id="checkout-modal-backdrop" hidden></div>
+    <div class="modal-dialog checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" hidden>
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="checkout-modal-title">Checkout</h2>
+                <p class="modal-subtitle">Simulated payment · No real card will be charged</p>
+            </div>
+            <button type="button" class="icon-btn" id="close-checkout-modal-btn" aria-label="Close checkout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="checkout-modal-body" id="checkout-modal-body">
+            <!-- Populated dynamically with checkout form or order confirmation receipt -->
+        </div>
+    </div>
+
+    <!-- Cancel Order Confirmation Modal -->
+    <div class="modal-backdrop" id="confirm-modal-backdrop" hidden></div>
+    <div class="modal-dialog confirm-modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+        <div class="confirm-modal-body">
+            <h2 class="modal-title" id="confirm-modal-title">Cancel this order?</h2>
+            <p class="confirm-modal-text" id="confirm-modal-text">This action updates your order status in the database and marks any completed simulated payment as refunded.</p>
+            <div class="confirm-modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirm-cancel-dismiss">Keep order</button>
+                <button type="button" class="btn btn-danger" id="confirm-cancel-accept">Confirm cancellation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Bag Drawer -->
+    <div class="drawer-backdrop" id="cart-backdrop"></div>
+    <aside class="drawer-panel" id="cart-panel" aria-label="Shopping bag">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h2>Shopping bag</h2>
+                <span class="drawer-count-tag" id="cart-items-tag">0 items</span>
+            </div>
+            <button type="button" class="icon-btn" id="close-cart-btn" aria-label="Close bag">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="drawer-body" id="cart-items-container"></div>
+
+        <div class="drawer-footer">
+            <!-- Server-validated Coupon Input -->
+            <div class="coupon-section">
+                <form class="promo-box" id="promo-form">
+                    <label for="promo-input" class="sr-only">Coupon code</label>
+                    <input type="text" id="promo-input" class="field-input mono" placeholder="Coupon code" autocomplete="off">
+                    <button type="submit" id="promo-apply-btn" class="btn btn-secondary btn-sm">Apply</button>
+                </form>
+                <div class="coupon-feedback" id="coupon-feedback" role="status" hidden></div>
+                <details class="available-coupons" id="available-coupons-details">
+                    <summary>Available promo codes</summary>
+                    <div class="coupon-chips-list" id="available-coupons-list"></div>
+                </details>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span class="mono tabular" id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="summary-row" id="discount-row" hidden>
+                    <span id="discount-label">Discount</span>
+                    <span class="mono tabular text-positive" id="cart-discount">-$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span class="mono tabular" id="cart-shipping">Free</span>
+                </div>
+                <div class="summary-row total-row">
+                    <span>Estimated total</span>
+                    <span class="mono tabular" id="cart-total-price">$0.00</span>
+                </div>
+            </div>
+
+            <p class="shipping-nudge" id="shipping-nudge" hidden></p>
+
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="checkout-btn">Proceed to checkout</button>
+        </div>
+    </aside>
+
+    <!-- Wishlist Drawer -->
+    <div class="drawer-backdrop" id="wishlist-backdrop"></div>
+    <aside class="drawer-panel" id="wishlist-panel" aria-label="Saved items">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h2>Saved items</h2>
+                <span class="drawer-count-tag" id="wishlist-items-tag">0 items</span>
+            </div>
+            <button type="button" class="icon-btn" id="close-wishlist-btn" aria-label="Close saved items">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-body" id="wishlist-items-container"></div>
+    </aside>
+
+    <!-- Order History Drawer -->
+    <div class="drawer-backdrop" id="orders-backdrop"></div>
+    <aside class="drawer-panel orders-drawer" id="orders-panel" aria-label="Order history">
+        <div class="drawer-header">
+            <div class="drawer-title-group">
+                <h2>Order history</h2>
+                <span class="drawer-count-tag" id="orders-count-tag">0 orders</span>
+            </div>
+            <button type="button" class="icon-btn" id="close-orders-btn" aria-label="Close order history">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-body" id="orders-items-container"></div>
+        <div class="drawer-footer orders-pagination-footer" id="orders-pagination-footer" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="orders-prev-btn">Previous</button>
+            <span class="orders-page-label" id="orders-page-label"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="orders-next-btn">Next</button>
+        </div>
+    </aside>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
     <script src="script.js"></script>
 </body>

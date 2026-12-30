@@ -28,6 +28,27 @@ const orderSchema = new mongoose.Schema({
         required: true
     },
     items: [orderItemSchema],
+    subtotal: {
+        type: Number,
+        default: 0,
+        min: [0, 'Subtotal cannot be negative']
+    },
+    discountAmount: {
+        type: Number,
+        default: 0,
+        min: [0, 'Discount cannot be negative']
+    },
+    couponCode: {
+        type: String,
+        default: '',
+        uppercase: true,
+        trim: true
+    },
+    shippingCost: {
+        type: Number,
+        default: 0,
+        min: [0, 'Shipping cost cannot be negative']
+    },
     totalPrice: {
         type: Number,
         required: true,
@@ -44,6 +65,15 @@ const orderSchema = new mongoose.Schema({
         state: { type: String, default: '' },
         zipCode: { type: String, default: '' },
         country: { type: String, default: 'India' }
+    },
+    paymentMethod: {
+        type: String,
+        enum: ['pending', 'simulated_card', 'simulated_upi', 'cod'],
+        default: 'pending'
+    },
+    paymentReference: {
+        type: String,
+        default: ''
     },
     paymentStatus: {
         type: String,

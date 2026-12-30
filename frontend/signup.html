@@ -3,23 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Create a LuxeShop account.">
-    <title>LuxeShop | Create Account</title>
+    <meta name="description" content="Create your LuxeShop account.">
+    <title>Create account — LuxeShop</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="auth-page-body">
     <header class="site-header">
-        <nav class="navbar" aria-label="Primary">
+        <nav class="navbar wrap" aria-label="Primary">
             <a href="index.html" class="brand-logo">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 4 9l8 12 8-12-8-6Z"></path>
+                        <path d="M4 9h16"></path>
                     </svg>
                 </span>
-                <span>LuxeShop</span>
+                <span class="brand-wordmark">LuxeShop</span>
             </a>
 
             <div class="nav-actions">
@@ -29,40 +30,54 @@
         </nav>
     </header>
 
-    <main class="auth-main">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h1>Create account</h1>
-                <p>Save your favorites and track orders across devices.</p>
+    <div class="auth-split">
+        <aside class="auth-editorial" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=1400&q=85" alt="">
+            <div class="auth-editorial-copy">
+                <p>Join LuxeShop</p>
+                <h2>Curated essentials, transparent pricing, and effortless order tracking.</h2>
+                <span>Use code WELCOME20 on orders over $100 during demo checkout.</span>
             </div>
+        </aside>
 
-            <form id="signup-form" class="auth-form" novalidate>
-                <div class="form-error" id="form-error" role="alert"></div>
-
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" class="form-control" placeholder="alex_mercer" required autocomplete="username">
-                    <span class="form-hint">3–30 characters: letters, numbers, and underscores.</span>
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Create account</h1>
+                    <p>Save your favorites and manage orders in one place.</p>
                 </div>
 
-                <div class="form-group">
-                    <label for="email">Email address</label>
-                    <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+                <form id="signup-form" class="auth-form" novalidate>
+                    <div class="form-error" id="form-error" role="alert"></div>
+
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" class="field-input" placeholder="alex_mercer" required autocomplete="username">
+                        <span class="form-hint">3–30 characters: letters, numbers, and underscores.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" class="field-input" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-field-wrap">
+                            <input type="password" id="password" class="field-input" placeholder="At least 6 characters" required autocomplete="new-password">
+                            <button type="button" class="password-toggle-btn" id="toggle-password-btn">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-lg btn-block">Create account</button>
+                </form>
+
+                <div class="auth-footer">
+                    Already have an account? <a href="login.html">Sign in</a>
                 </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" class="form-control" placeholder="At least 6 characters" required autocomplete="new-password">
-                </div>
-
-                <button type="submit" id="submit-btn" class="btn btn-primary btn-lg btn-block">Create account</button>
-            </form>
-
-            <div class="auth-footer">
-                Already have an account? <a href="login.html">Sign in</a>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -78,14 +93,17 @@
 
         function setError(message) {
             const el = document.getElementById('form-error');
-            if (!message) {
-                el.textContent = '';
-                el.classList.remove('visible');
-                return;
-            }
-            el.textContent = message;
-            el.classList.add('visible');
+            el.textContent = message || '';
+            el.classList.toggle('visible', Boolean(message));
         }
+
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('toggle-password-btn');
+        toggleBtn.addEventListener('click', () => {
+            const show = passwordInput.type === 'password';
+            passwordInput.type = show ? 'text' : 'password';
+            toggleBtn.textContent = show ? 'Hide' : 'Show';
+        });
 
         document.getElementById('signup-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -93,11 +111,19 @@
 
             const username = document.getElementById('username').value.trim();
             const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+            const password = passwordInput.value;
             const submitBtn = document.getElementById('submit-btn');
 
             if (!username || !email || !password) {
                 setError('Please fill in username, email, and password.');
+                return;
+            }
+            if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+                setError('Username must be 3–30 characters using letters, numbers, or underscores.');
+                return;
+            }
+            if (password.length < 6) {
+                setError('Password must be at least 6 characters long.');
                 return;
             }
 
@@ -113,20 +139,17 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    // Log the newly created user in immediately
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    showToast('Account created. Redirecting to store...', 'success');
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 700);
+                    showToast('Account created');
+                    setTimeout(() => { window.location.href = 'index.html'; }, 500);
                 } else {
-                    const detail = Array.isArray(data.errors) && data.errors.length ? data.errors.join(' · ') : data.message;
-                    setError(detail || 'Registration failed. Please check your inputs.');
+                    const detail = Array.isArray(data.errors) && data.errors.length ? data.errors[0] : data.message;
+                    setError(detail || 'Could not create account.');
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Create account';
                 }
-            } catch (err) {
+            } catch {
                 setError('Unable to reach the server. Please try again.');
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Create account';

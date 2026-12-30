@@ -4,59 +4,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Sign in to your LuxeShop account.">
-    <title>LuxeShop | Sign In</title>
+    <title>Sign in — LuxeShop</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="auth-page-body">
     <header class="site-header">
-        <nav class="navbar" aria-label="Primary">
+        <nav class="navbar wrap" aria-label="Primary">
             <a href="index.html" class="brand-logo">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3 4 9l8 12 8-12-8-6Z"></path>
+                        <path d="M4 9h16"></path>
                     </svg>
                 </span>
-                <span>LuxeShop</span>
+                <span class="brand-wordmark">LuxeShop</span>
             </a>
 
             <div class="nav-actions">
                 <a href="index.html" class="btn btn-ghost btn-sm">Back to store</a>
-                <a href="signup.html" class="btn btn-secondary btn-sm">Create account</a>
+                <a href="signup.html" class="btn btn-secondary btn-sm">Register</a>
             </div>
         </nav>
     </header>
 
-    <main class="auth-main">
-        <div class="auth-card">
-            <div class="auth-header">
-                <h1>Sign in</h1>
-                <p>Access your saved items and order history.</p>
+    <div class="auth-split">
+        <aside class="auth-editorial" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1400&q=85" alt="">
+            <div class="auth-editorial-copy">
+                <p>LuxeShop Account</p>
+                <h2>Your saved hardware and order history, synced across devices.</h2>
+                <span>Protected by JWT authentication and MongoDB persistence.</span>
             </div>
+        </aside>
 
-            <form id="login-form" class="auth-form" novalidate>
-                <div class="form-error" id="form-error" role="alert"></div>
-
-                <div class="form-group">
-                    <label for="email">Email address</label>
-                    <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Sign in</h1>
+                    <p>Enter your account credentials to continue.</p>
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+                <form id="login-form" class="auth-form" novalidate>
+                    <div class="form-error" id="form-error" role="alert"></div>
+
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" class="field-input" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="password-field-wrap">
+                            <input type="password" id="password" class="field-input" placeholder="Enter your password" required autocomplete="current-password">
+                            <button type="button" class="password-toggle-btn" id="toggle-password-btn">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-lg btn-block">Sign in</button>
+                </form>
+
+                <div class="auth-footer">
+                    New to LuxeShop? <a href="signup.html">Create an account</a>
                 </div>
-
-                <button type="submit" id="submit-btn" class="btn btn-primary btn-lg btn-block">Sign in</button>
-            </form>
-
-            <div class="auth-footer">
-                New to LuxeShop? <a href="signup.html">Create an account</a>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
@@ -72,21 +87,24 @@
 
         function setError(message) {
             const el = document.getElementById('form-error');
-            if (!message) {
-                el.textContent = '';
-                el.classList.remove('visible');
-                return;
-            }
-            el.textContent = message;
-            el.classList.add('visible');
+            el.textContent = message || '';
+            el.classList.toggle('visible', Boolean(message));
         }
+
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('toggle-password-btn');
+        toggleBtn.addEventListener('click', () => {
+            const show = passwordInput.type === 'password';
+            passwordInput.type = show ? 'text' : 'password';
+            toggleBtn.textContent = show ? 'Hide' : 'Show';
+        });
 
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             setError('');
 
             const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+            const password = passwordInput.value;
             const submitBtn = document.getElementById('submit-btn');
 
             if (!email || !password) {
@@ -108,19 +126,22 @@
                 if (response.ok) {
                     localStorage.setItem('token', data.token);
                     localStorage.setItem('user', JSON.stringify(data.user));
-                    showToast('Signed in. Redirecting...', 'success');
+                    showToast('Signed in successfully');
                     const params = new URLSearchParams(window.location.search);
-                    const nextUrl = params.get('redirect') === 'checkout' ? 'index.html#checkout' : 'index.html';
-                    setTimeout(() => {
-                        window.location.href = nextUrl;
-                    }, 700);
+                    const redirect = params.get('redirect');
+                    const nextUrl = redirect === 'checkout'
+                        ? 'index.html#checkout'
+                        : redirect === 'orders'
+                            ? 'index.html#orders'
+                            : 'index.html';
+                    setTimeout(() => { window.location.href = nextUrl; }, 500);
                 } else {
                     const detail = Array.isArray(data.errors) && data.errors.length ? data.errors[0] : data.message;
                     setError(detail || 'Invalid email or password.');
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Sign in';
                 }
-            } catch (err) {
+            } catch {
                 setError('Unable to reach the server. Please try again.');
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Sign in';
