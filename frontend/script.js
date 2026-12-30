@@ -111,7 +111,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const heroFeaturePrice = document.getElementById('hero-feature-price');
     const heroAddBtn = document.getElementById('hero-add-btn');
     const heroFeaturedCatBtn = document.getElementById('hero-featured-cat-btn');
-    const navAudioBtn = document.getElementById('nav-audio-btn');
 
     // Cart Elements
     const cartPanel = document.getElementById('cart-panel');
@@ -146,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Orders Elements
     const ordersPanel = document.getElementById('orders-panel');
     const ordersBackdrop = document.getElementById('orders-backdrop');
-    const navOrdersBtn = document.getElementById('nav-orders-btn');
     const closeOrdersBtn = document.getElementById('close-orders-btn');
     const ordersItemsContainer = document.getElementById('orders-items-container');
     const ordersCountTag = document.getElementById('orders-count-tag');
@@ -778,11 +776,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('catalog-section').scrollIntoView();
         });
 
-        navAudioBtn.addEventListener('click', () => {
-            selectCategory('Audio');
-            document.getElementById('catalog-section').scrollIntoView();
-        });
-
         heroAddBtn.addEventListener('click', () => {
             if (featuredProduct) addToCart(featuredProduct);
         });
@@ -806,7 +799,6 @@ document.addEventListener('DOMContentLoaded', () => {
             openDrawer(ordersPanel, ordersBackdrop);
             loadOrders();
         };
-        navOrdersBtn.addEventListener('click', openOrdersDrawer);
         footerOrdersBtn.addEventListener('click', openOrdersDrawer);
         closeOrdersBtn.addEventListener('click', closeAllDrawers);
         ordersBackdrop.addEventListener('click', closeAllDrawers);

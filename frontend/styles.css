@@ -216,13 +216,14 @@ button, input, select, textarea {
     margin: 0 auto;
     height: 64px;
     padding: 0 24px;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr minmax(180px, 240px) 1fr;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    gap: 16px;
 }
 
 .brand-logo {
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -245,34 +246,10 @@ button, input, select, textarea {
     color: var(--accent);
 }
 
-.nav-links {
-    display: flex;
-    align-items: center;
-    list-style: none;
-    gap: 24px;
-}
-
-.nav-links a,
-.nav-links button.nav-link-btn {
-    background: none;
-    border: none;
-    padding: 4px 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-decoration: none;
-    cursor: pointer;
-    transition: color var(--t-fast) var(--ease);
-}
-
-.nav-links a:hover,
-.nav-links button.nav-link-btn:hover {
-    color: var(--text-primary);
-}
-
 .nav-search {
-    flex: 1;
-    max-width: 340px;
+    justify-self: center;
+    width: 100%;
+    max-width: 240px;
     position: relative;
     display: flex;
     align-items: center;
@@ -280,7 +257,7 @@ button, input, select, textarea {
 
 .nav-search-icon {
     position: absolute;
-    left: 12px;
+    left: 10px;
     color: var(--text-muted);
     pointer-events: none;
     display: inline-flex;
@@ -288,12 +265,12 @@ button, input, select, textarea {
 
 .nav-search input {
     width: 100%;
-    height: 36px;
-    padding: 0 32px 0 36px;
+    height: 32px;
+    padding: 0 28px 0 32px;
     background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text-primary);
     transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
 }
@@ -328,6 +305,8 @@ button, input, select, textarea {
 }
 
 .nav-actions {
+    grid-column: 3;
+    justify-self: end;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1326,8 +1305,8 @@ button, input, select, textarea {
         gap: 32px;
     }
 
-    .nav-search {
-        max-width: 240px;
+    .navbar {
+        grid-template-columns: auto minmax(160px, 220px) auto;
     }
 
     .footer-grid {
@@ -1339,12 +1318,10 @@ button, input, select, textarea {
     .navbar {
         height: auto;
         padding: 12px 16px;
+        display: flex;
         flex-wrap: wrap;
+        justify-content: space-between;
         gap: 12px;
-    }
-
-    .nav-links {
-        display: none;
     }
 
     .nav-search {
