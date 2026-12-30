@@ -1,13 +1,18 @@
+const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const { userRegistrationsTotal } = require('../metrics');
 
-// Generate JWT Helper
+// Valid bcrypt hash used when login email is not found to equalize timing
+const DUMMY_PASSWORD_HASH = '$2a$10$CwTycUXWue0Thq9StjUM0uJ8u1q7o6S6G4fZ9fZ9fZ9fZ9fZ9fZ9u';
+
+// Generate JWT Helper (pinned HS256)
 const generateToken = (id) => {
     if (!process.env.JWT_SECRET) {
         throw new Error('JWT_SECRET environment variable is required');
     }
-    return jwt.sign({ id }, process.env.JWT_SECRET, {
+    return jwt.sign({ id: String(id) }, process.env.JWT_SECRET, {
+        algorithm: 'HS256',
         expiresIn: '30d'
     });
 };
@@ -15,7 +20,16 @@ const generateToken = (id) => {
 // Register User
 exports.register = async (req, res) => {
     try {
-        const { username, email, password } = req.body;
+        const rawUsername = req.body?.username;
+        const rawEmail = req.body?.email;
+        const password = req.body?.password;
+
+        if (typeof rawUsername !== 'string' || typeof rawEmail !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ message: "Please provide valid username, email and password" });
+        }
+
+        const username = rawUsername.trim();
+        const email = rawEmail.trim().toLowerCase();
 
         if (!username || !email || !password) {
             return res.status(400).json({ message: "Please provide username, email and password" });
@@ -42,6 +56,9 @@ exports.register = async (req, res) => {
             }
         });
     } catch (error) {
+        if (error && error.code === 11000) {
+            return res.status(409).json({ message: "User with this username or email already exists" });
+        }
         console.error("Error in registration:", error);
         res.status(500).json({
             message: "Server error during registration",
@@ -53,15 +70,22 @@ exports.register = async (req, res) => {
 // Login User
 exports.login = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const rawEmail = req.body?.email;
+        const password = req.body?.password;
 
+        if (typeof rawEmail !== 'string' || typeof password !== 'string') {
+            return res.status(400).json({ message: "Please provide valid email and password" });
+        }
+
+        const email = rawEmail.trim().toLowerCase();
         if (!email || !password) {
             return res.status(400).json({ message: "Please provide email and password" });
         }
 
-        // Find user by email
+        // Find user by canonical lowercase email
         const user = await User.findOne({ email });
         if (!user) {
+            await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
             return res.status(401).json({ message: "Invalid email or password" });
         }
 

@@ -248,8 +248,9 @@ exports.getProducts = async (req, res) => {
         const filter = {};
 
         // Text search
-        if (req.query.search && req.query.search.trim()) {
-            const searchRegex = new RegExp(escapeRegex(req.query.search.trim()), 'i');
+        if (typeof req.query.search === 'string' && req.query.search.trim()) {
+            const safeSearch = req.query.search.trim().slice(0, 100);
+            const searchRegex = new RegExp(escapeRegex(safeSearch), 'i');
             filter.$or = [
                 { name: searchRegex },
                 { description: searchRegex },
@@ -259,8 +260,8 @@ exports.getProducts = async (req, res) => {
         }
 
         // Category filter
-        if (req.query.category && req.query.category.trim() && req.query.category.toLowerCase() !== 'all') {
-            filter.category = new RegExp(`^${escapeRegex(req.query.category.trim())}$`, 'i');
+        if (typeof req.query.category === 'string' && req.query.category.trim() && req.query.category.toLowerCase() !== 'all') {
+            filter.category = new RegExp(`^${escapeRegex(req.query.category.trim().slice(0, 60))}$`, 'i');
         }
 
         // Price range filter

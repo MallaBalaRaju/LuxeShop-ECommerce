@@ -29,6 +29,7 @@ const jwt = require('jsonwebtoken');
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-jwt-secret-for-unit-tests';
 process.env.RATE_LIMIT_MAX_REQUESTS = '1000';  // High limit for tests
+process.env.AUTH_RATE_LIMIT_MAX = '100';       // Allow auth regression tests without changing prod limit
 
 // Import the real application
 const { app } = require('../server');
@@ -792,5 +793,103 @@ describe('Enhanced Storefront APIs', () => {
         expect(cancelRes.statusCode).toBe(200);
         expect(cancelRes.body.order.status).toBe('cancelled');
         expect(cancelRes.body.order.paymentStatus).toBe('refunded');
+    });
+});
+
+// ==========================================
+// 14. Security Audit Regression Tests
+// ==========================================
+describe('Security Audit Regressions', () => {
+    it('should omit x-powered-by and include security headers', async () => {
+        const res = await request(app).get('/health');
+        expect(res.headers['x-powered-by']).toBeUndefined();
+        expect(res.headers['x-content-type-options']).toBe('nosniff');
+        expect(res.headers['x-frame-options']).toBe('DENY');
+        expect(res.headers['referrer-policy']).toBe('no-referrer');
+    });
+
+    it('should reject JWT signed with non-HS256 algorithm (HS384)', async () => {
+        const hs384Token = jwt.sign(
+            { id: userId },
+            process.env.JWT_SECRET,
+            { algorithm: 'HS384', expiresIn: '1h' }
+        );
+        const res = await request(app)
+            .get('/api/auth/me')
+            .set('Authorization', `Bearer ${hs384Token}`);
+        expect(res.statusCode).toBe(401);
+    });
+
+    it('should reject HTTP parameter pollution arrays on /api/products', async () => {
+        const res = await request(app).get('/api/products?search=a&search=b');
+        expect(res.statusCode).toBe(400);
+        expect(res.body.message).toContain('single string');
+    });
+
+    it('should reject non-string operator objects on /api/auth/login', async () => {
+        const res = await request(app)
+            .post('/api/auth/login')
+            .send({ email: { $ne: '' }, password: { $ne: '' } });
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('should reject duplicate registration with canonical uppercase email', async () => {
+        const res = await request(app)
+            .post('/api/auth/register')
+            .send({
+                username: 'dup_case_user',
+                email: 'TEST@LUXESHOP.COM',
+                password: 'TestPassword123'
+            });
+        expect(res.statusCode).toBe(400);
+    });
+
+    it('should merge duplicate product lines and cap quantity on /api/orders', async () => {
+        const overCap = await request(app)
+            .post('/api/orders')
+            .set('Authorization', `Bearer ${userToken}`)
+            .send({ items: [{ product: productId, quantity: 100 }] });
+        expect(overCap.statusCode).toBe(400);
+
+        const merged = await request(app)
+            .post('/api/orders')
+            .set('Authorization', `Bearer ${userToken}`)
+            .send({
+                items: [
+                    { product: productId, quantity: 1 },
+                    { product: productId, quantity: 2 }
+                ],
+                shippingAddress: {
+                    street: '  12 Oak St  ',
+                    city: 'Pune',
+                    evilField: 'should-not-persist'
+                }
+            });
+        expect(merged.statusCode).toBe(201);
+        expect(merged.body.order.items.length).toBe(1);
+        expect(merged.body.order.items[0].quantity).toBe(3);
+        expect(merged.body.order.shippingAddress.street).toBe('12 Oak St');
+        expect(merged.body.order.shippingAddress.evilField).toBeUndefined();
+    });
+
+    it('should reject oversized JSON payloads (> 100kb) with 413', async () => {
+        const res = await request(app)
+            .post('/api/auth/login')
+            .send({ email: 'a@b.com', password: 'x'.repeat(120 * 1024) });
+        expect(res.statusCode).toBe(413);
+    });
+
+    it('should reject non-boolean simulatePayment=string bypass on /api/orders', async () => {
+        const res = await request(app)
+            .post('/api/orders')
+            .set('Authorization', `Bearer ${userToken}`)
+            .send({
+                items: [{ product: productId, quantity: 1 }],
+                paymentMethod: 'simulated_card',
+                simulatePayment: 'false'
+            });
+        expect(res.statusCode).toBe(201);
+        expect(res.body.order.paymentStatus).toBe('pending');
+        expect(res.body.order.status).toBe('pending');
     });
 });

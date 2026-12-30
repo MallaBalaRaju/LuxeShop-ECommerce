@@ -4,6 +4,9 @@ const mongoose = require('mongoose');
 
 const FREE_SHIPPING_THRESHOLD = 150;
 const STANDARD_SHIPPING_COST = 12;
+const MAX_ITEMS = 50;
+const MAX_QTY = 99;
+const MAX_SUBTOTAL = 1000000;
 
 const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
@@ -63,9 +66,12 @@ function calculateShipping(subtotalAfterDiscount) {
  * POST /api/coupons/validate and POST /api/orders.
  */
 async function evaluateCoupon(rawCode, subtotal) {
-    const code = String(rawCode || '').trim().toUpperCase();
-    if (!code) {
-        return { valid: false, status: 400, message: 'Please enter a coupon code.' };
+    if (typeof rawCode !== 'string') {
+        return { valid: false, status: 400, message: 'Invalid coupon code format.' };
+    }
+    const code = rawCode.trim().toUpperCase();
+    if (!code || code.length > 32) {
+        return { valid: false, status: 400, message: 'Please enter a valid coupon code.' };
     }
 
     await ensureDefaultCoupons();
@@ -156,30 +162,43 @@ exports.validateCoupon = async (req, res) => {
     try {
         const { code, items, subtotal: rawSubtotal } = req.body || {};
 
+        if (typeof code !== 'string' || !code.trim() || code.trim().length > 32) {
+            return res.status(400).json({ valid: false, message: 'Please enter a valid coupon code.' });
+        }
+
         let subtotal = 0;
         if (Array.isArray(items) && items.length > 0) {
+            if (items.length > MAX_ITEMS) {
+                return res.status(400).json({ valid: false, message: `Too many items (max ${MAX_ITEMS}).` });
+            }
+            const qtyByProduct = new Map();
             for (const item of items) {
-                if (!mongoose.Types.ObjectId.isValid(item.product)) {
-                    return res.status(400).json({ message: `Invalid product ID: ${item.product}` });
+                if (!item || typeof item !== 'object' || typeof item.product !== 'string' || !mongoose.Types.ObjectId.isValid(item.product)) {
+                    return res.status(400).json({ valid: false, message: `Invalid product ID: ${item?.product}` });
                 }
                 const qty = item.quantity;
-                if (!Number.isInteger(qty) || qty <= 0) {
-                    return res.status(400).json({ message: 'Quantity must be a positive integer.' });
+                if (!Number.isInteger(qty) || qty <= 0 || qty > MAX_QTY) {
+                    return res.status(400).json({ valid: false, message: `Quantity must be an integer between 1 and ${MAX_QTY}.` });
                 }
-                const product = await Product.findById(item.product).select('price');
+                qtyByProduct.set(item.product, (qtyByProduct.get(item.product) || 0) + qty);
+            }
+            const products = await Product.find({ _id: { $in: Array.from(qtyByProduct.keys()) } }).select('price');
+            const productMap = new Map(products.map(p => [p._id.toString(), p]));
+            for (const [productId, qty] of qtyByProduct.entries()) {
+                const product = productMap.get(productId);
                 if (!product) {
-                    return res.status(404).json({ message: `Product not found: ${item.product}` });
+                    return res.status(404).json({ valid: false, message: `Product not found: ${productId}` });
                 }
                 subtotal += product.price * qty;
             }
         } else if (rawSubtotal !== undefined && rawSubtotal !== null) {
             const parsed = Number(rawSubtotal);
-            if (!Number.isFinite(parsed) || parsed < 0) {
-                return res.status(400).json({ message: 'Subtotal must be a non-negative number.' });
+            if (!Number.isFinite(parsed) || parsed < 0 || parsed > MAX_SUBTOTAL) {
+                return res.status(400).json({ valid: false, message: 'Subtotal must be a valid non-negative number.' });
             }
             subtotal = parsed;
         } else {
-            return res.status(400).json({ message: 'Add items to your bag before applying a coupon.' });
+            return res.status(400).json({ valid: false, message: 'Add items to your bag before applying a coupon.' });
         }
 
         const result = await evaluateCoupon(code, subtotal);

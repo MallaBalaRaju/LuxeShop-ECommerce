@@ -21,7 +21,17 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
+
+// Basic HTTP security headers on all API responses
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
+    next();
+});
 
 // =========================
 // Middleware
@@ -29,7 +39,7 @@ const PORT = process.env.PORT || 5000;
 
 // CORS Configuration — restrict to known origins
 const allowedOrigins = process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',')
+    ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim()).filter(Boolean)
     : ['http://localhost:3000', 'http://localhost:5000'];
 
 app.use(cors({
@@ -46,7 +56,7 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '100kb' }));
 
 // Apply general rate limiter to all API routes
 app.use('/api/', apiLimiter);
@@ -92,7 +102,8 @@ app.get('/metrics', async (req, res) => {
         const metrics = await client.register.metrics();
         res.status(200).send(metrics);
     } catch (err) {
-        res.status(500).send(err);
+        console.error('Error collecting metrics:', err);
+        res.status(500).send('Failed to collect metrics');
     }
 });
 
@@ -141,6 +152,12 @@ app.use((req, res) => {
 
 // Global error handler
 app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') {
+        return res.status(413).json({ message: 'Request payload too large' });
+    }
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ message: 'Invalid JSON payload' });
+    }
     const statusCode = err.status || 500;
     if (statusCode >= 500) {
         console.error('Unhandled error:', err);
@@ -156,6 +173,20 @@ app.use((err, req, res, next) => {
 // =========================
 
 if (process.env.NODE_ENV !== 'test') {
+    const KNOWN_DEV_SECRETS = new Set([
+        'luxeshop_dev_jwt_secret_change_in_production',
+        'your_super_secret_jwt_key_here',
+        'changeme'
+    ]);
+    if (!process.env.JWT_SECRET) {
+        console.error('FATAL: JWT_SECRET environment variable is required');
+        process.exit(1);
+    }
+    if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET.length < 32 || KNOWN_DEV_SECRETS.has(process.env.JWT_SECRET))) {
+        console.error('FATAL: JWT_SECRET must be a strong, unique secret (>= 32 chars) in production');
+        process.exit(1);
+    }
+
     const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/luxeshop';
 
     mongoose.connect(MONGO_URI)

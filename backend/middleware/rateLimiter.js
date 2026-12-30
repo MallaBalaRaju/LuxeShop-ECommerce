@@ -20,7 +20,7 @@ const apiLimiter = rateLimit({
  */
 const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 10,
+    max: parseInt(process.env.AUTH_RATE_LIMIT_MAX) || 10,
     message: {
         message: 'Too many login attempts from this IP, please try again after 15 minutes'
     },

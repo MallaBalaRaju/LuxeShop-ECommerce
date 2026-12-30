@@ -6,6 +6,23 @@ const { ordersCreatedTotal } = require('../metrics');
 const { evaluateCoupon, calculateShipping, round2 } = require('./couponController');
 
 const ALLOWED_PAYMENT_METHODS = ['pending', 'simulated_card', 'simulated_upi', 'cod'];
+const MAX_ORDER_LINES = 50;
+const MAX_ITEM_QTY = 99;
+
+function sanitizeShippingAddress(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        return {};
+    }
+    const cleanField = (val, maxLen = 120) =>
+        typeof val === 'string' ? val.trim().slice(0, maxLen) : '';
+    return {
+        street: cleanField(raw.street, 200),
+        city: cleanField(raw.city, 100),
+        state: cleanField(raw.state, 100),
+        zipCode: cleanField(raw.zipCode, 20),
+        country: cleanField(raw.country, 80) || 'India'
+    };
+}
 
 /**
  * Create a new order
@@ -14,38 +31,51 @@ const ALLOWED_PAYMENT_METHODS = ['pending', 'simulated_card', 'simulated_upi', '
  */
 exports.createOrder = async (req, res) => {
     try {
-        const { items, shippingAddress, couponCode, paymentMethod, simulatePayment } = req.body;
+        const { items, shippingAddress, couponCode, paymentMethod, simulatePayment } = req.body || {};
 
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ message: 'No items in order' });
         }
+        if (items.length > MAX_ORDER_LINES) {
+            return res.status(400).json({ message: `Order cannot exceed ${MAX_ORDER_LINES} line items` });
+        }
 
-        // Validate products exist and calculate subtotal strictly server-side
-        let subtotal = 0;
-        const orderItems = [];
-
+        // Validate and merge duplicate product lines before querying MongoDB
+        const qtyByProduct = new Map();
         for (const item of items) {
-            if (!mongoose.Types.ObjectId.isValid(item.product)) {
-                return res.status(400).json({ message: `Invalid product ID: ${item.product}` });
+            if (!item || typeof item !== 'object' || typeof item.product !== 'string' || !mongoose.Types.ObjectId.isValid(item.product)) {
+                return res.status(400).json({ message: `Invalid product ID: ${item?.product}` });
             }
 
             const qty = item.quantity;
-            if (qty === undefined || qty === null || !Number.isInteger(qty) || qty <= 0) {
-                return res.status(400).json({ message: `Invalid quantity for product ${item.product}: must be a positive integer` });
+            if (qty === undefined || qty === null || !Number.isInteger(qty) || qty <= 0 || qty > MAX_ITEM_QTY) {
+                return res.status(400).json({ message: `Invalid quantity for product ${item.product}: must be an integer between 1 and ${MAX_ITEM_QTY}` });
             }
 
-            const product = await Product.findById(item.product);
+            const mergedQty = (qtyByProduct.get(item.product) || 0) + qty;
+            if (mergedQty > MAX_ITEM_QTY) {
+                return res.status(400).json({ message: `Total quantity for product ${item.product} cannot exceed ${MAX_ITEM_QTY}` });
+            }
+            qtyByProduct.set(item.product, mergedQty);
+        }
+
+        const uniqueIds = Array.from(qtyByProduct.keys());
+        const products = await Product.find({ _id: { $in: uniqueIds } });
+        const productMap = new Map(products.map(p => [p._id.toString(), p]));
+
+        let subtotal = 0;
+        const orderItems = [];
+        for (const [productId, qty] of qtyByProduct.entries()) {
+            const product = productMap.get(productId);
             if (!product) {
-                return res.status(404).json({ message: `Product not found: ${item.product}` });
+                return res.status(404).json({ message: `Product not found: ${productId}` });
             }
-
             orderItems.push({
                 product: product._id,
                 name: product.name,
                 price: product.price,
                 quantity: qty
             });
-
             subtotal += product.price * qty;
         }
 
@@ -54,13 +84,18 @@ exports.createOrder = async (req, res) => {
         // Server-side coupon re-validation
         let discountAmount = 0;
         let appliedCouponCode = '';
-        if (couponCode && String(couponCode).trim()) {
-            const couponResult = await evaluateCoupon(couponCode, subtotal);
-            if (!couponResult.valid) {
-                return res.status(couponResult.status).json({ message: couponResult.message });
+        if (couponCode !== undefined && couponCode !== null && couponCode !== '') {
+            if (typeof couponCode !== 'string' || couponCode.trim().length > 32) {
+                return res.status(400).json({ message: 'Invalid coupon code format.' });
             }
-            discountAmount = couponResult.discountAmount;
-            appliedCouponCode = couponResult.coupon.code;
+            if (couponCode.trim()) {
+                const couponResult = await evaluateCoupon(couponCode, subtotal);
+                if (!couponResult.valid) {
+                    return res.status(couponResult.status).json({ message: couponResult.message });
+                }
+                discountAmount = couponResult.discountAmount;
+                appliedCouponCode = couponResult.coupon.code;
+            }
         }
 
         const subtotalAfterDiscount = Math.max(0, round2(subtotal - discountAmount));
@@ -68,12 +103,14 @@ exports.createOrder = async (req, res) => {
         const totalPrice = round2(subtotalAfterDiscount + shippingCost);
 
         // Simulated payment handling (never charges real money)
-        const chosenMethod = ALLOWED_PAYMENT_METHODS.includes(paymentMethod) ? paymentMethod : 'pending';
+        const chosenMethod = typeof paymentMethod === 'string' && ALLOWED_PAYMENT_METHODS.includes(paymentMethod)
+            ? paymentMethod
+            : 'pending';
         let orderStatus = 'pending';
         let paymentStatus = 'pending';
         let paymentReference = '';
 
-        if (simulatePayment && (chosenMethod === 'simulated_card' || chosenMethod === 'simulated_upi')) {
+        if (simulatePayment === true && (chosenMethod === 'simulated_card' || chosenMethod === 'simulated_upi')) {
             paymentStatus = 'completed';
             orderStatus = 'confirmed';
             paymentReference = `DEMO-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
@@ -91,7 +128,7 @@ exports.createOrder = async (req, res) => {
             couponCode: appliedCouponCode,
             shippingCost,
             totalPrice,
-            shippingAddress: shippingAddress || {},
+            shippingAddress: sanitizeShippingAddress(shippingAddress),
             paymentMethod: chosenMethod,
             paymentReference,
             status: orderStatus,

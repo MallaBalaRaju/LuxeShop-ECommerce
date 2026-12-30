@@ -28,6 +28,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function safeImageUrl(value) {
+        if (typeof value !== 'string') return FALLBACK_IMAGE;
+        const trimmed = value.trim();
+        if (!trimmed) return FALLBACK_IMAGE;
+        if (trimmed.startsWith('/')) return trimmed;
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                return parsed.href;
+            }
+        } catch {
+            // Invalid URL
+        }
+        return FALLBACK_IMAGE;
+    }
+
     function escapeHtml(value) {
         return String(value ?? '')
             .replace(/&/g, '&amp;')
@@ -372,7 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const item = data.products && data.products[0];
             if (!item) return;
             state.featuredProduct = item;
-            heroFeatureImg.src = item.image || FALLBACK_IMAGE;
+            heroFeatureImg.src = safeImageUrl(item.image);
             heroFeatureImg.alt = item.name;
             heroFeatureCat.textContent = `Featured · ${item.category || 'Studio'}`;
             heroFeatureName.textContent = item.name;
@@ -488,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const safeName = escapeHtml(p.name);
             const safeDesc = escapeHtml(p.description || '');
             const safeCat = escapeHtml(p.category || 'Studio');
-            const safeImg = escapeHtml(p.image || FALLBACK_IMAGE);
+            const safeImg = escapeHtml(safeImageUrl(p.image));
             const rating = Number(p.rating || 4.8).toFixed(1);
             const isWishlisted = state.wishlist.some(item => item._id === p._id);
 
@@ -594,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="related-grid">
                         ${related.map(r => `
                             <button type="button" class="related-card view-detail-btn" data-id="${escapeHtml(r._id)}">
-                                <img src="${escapeHtml(r.image || FALLBACK_IMAGE)}" alt="${escapeHtml(r.name)}">
+                                <img src="${escapeHtml(safeImageUrl(r.image))}" alt="${escapeHtml(r.name)}">
                                 <div class="related-card-body">
                                     <div class="related-card-title">${escapeHtml(r.name)}</div>
                                     <div class="related-card-price">${formatCurrency(r.price)}</div>
@@ -608,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
             productModalContent.innerHTML = `
                 <div class="detail-grid">
                     <div class="detail-media">
-                        <img src="${escapeHtml(p.image || FALLBACK_IMAGE)}" alt="${escapeHtml(p.name)}">
+                        <img src="${escapeHtml(safeImageUrl(p.image))}" alt="${escapeHtml(p.name)}">
                     </div>
                     <div class="detail-info">
                         <div class="detail-brand">${escapeHtml(p.brand || 'LuxeShop Studio')} · ${escapeHtml(p.category)}</div>
@@ -827,7 +843,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             cartItemsContainer.innerHTML = state.cart.map(item => `
                 <div class="drawer-item-card">
-                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.name)}" class="drawer-item-thumb">
+                    <img src="${escapeHtml(safeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="drawer-item-thumb">
                     <div class="drawer-item-info">
                         <div>
                             <div class="drawer-item-name">${escapeHtml(item.name)}</div>
@@ -989,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             wishlistItemsContainer.innerHTML = state.wishlist.map(item => `
                 <div class="drawer-item-card">
-                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.name)}" class="drawer-item-thumb">
+                    <img src="${escapeHtml(safeImageUrl(item.image))}" alt="${escapeHtml(item.name)}" class="drawer-item-thumb">
                     <div class="drawer-item-info">
                         <div>
                             <div class="drawer-item-name">${escapeHtml(item.name)}</div>

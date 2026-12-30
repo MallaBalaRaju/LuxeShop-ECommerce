@@ -34,9 +34,9 @@ exports.getWishlist = async (req, res) => {
  */
 exports.addToWishlist = async (req, res) => {
     try {
-        const { productId } = req.body;
+        const productId = req.body?.productId;
 
-        if (!productId) {
+        if (!productId || typeof productId !== 'string') {
             return res.status(400).json({ message: 'Product ID is required' });
         }
 
@@ -55,14 +55,13 @@ exports.addToWishlist = async (req, res) => {
         if (!wishlist) {
             wishlist = await Wishlist.create({
                 user: req.user._id,
-                products: [productId]
+                products: [product._id]
             });
         } else {
-            // Check if already in wishlist
-            if (wishlist.products.includes(productId)) {
+            if (wishlist.products.some(id => id.toString() === productId)) {
                 return res.status(400).json({ message: 'Product already in wishlist' });
             }
-            wishlist.products.push(productId);
+            wishlist.products.push(product._id);
             await wishlist.save();
         }
 
@@ -70,6 +69,9 @@ exports.addToWishlist = async (req, res) => {
 
         res.status(200).json({ message: 'Added to wishlist', wishlist });
     } catch (error) {
+        if (error && error.code === 11000) {
+            return res.status(409).json({ message: 'Wishlist update conflicted, please retry' });
+        }
         console.error('Error adding to wishlist:', error);
         res.status(500).json({
             message: 'Server error adding to wishlist',
@@ -97,7 +99,7 @@ exports.removeFromWishlist = async (req, res) => {
             return res.status(404).json({ message: 'Wishlist not found' });
         }
 
-        const index = wishlist.products.indexOf(productId);
+        const index = wishlist.products.findIndex(id => id.toString() === productId);
         if (index === -1) {
             return res.status(404).json({ message: 'Product not found in wishlist' });
         }
